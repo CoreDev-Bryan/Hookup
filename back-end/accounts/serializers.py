@@ -20,6 +20,7 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "first_name",
             "last_name",
+            "country",
             "identity",
             "address",
             "phone",
@@ -35,6 +36,10 @@ class SignupSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=150)
     last_name = serializers.CharField(max_length=150)
     email = serializers.EmailField()
+    country = serializers.ChoiceField(
+        choices=User._meta.get_field("country").choices,
+        error_messages={"invalid_choice": "Please choose your country / region.", "required": "Please choose your country / region."},
+    )
     password = serializers.CharField(write_only=True)
 
     def validate_email(self, value):

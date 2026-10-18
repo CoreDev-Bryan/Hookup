@@ -1,9 +1,12 @@
-// Sign-up: first name, last name, email, password, Join now.
+// Sign-up: first name, last name, country / region, email, password, Join now.
+// Countries: config/countries.ts (the account stores the two-letter code).
 // On success the back-end emails a verification link; the dialog then shows "Check your email".
 import { useState, type FormEvent } from 'react'
 import { authApi, type SignupData } from '../../api/auth'
 import { ApiError } from '../../api/client'
+import { SearchSelect } from '../../components/SearchSelect'
 import { TextField } from '../../components/TextField'
+import { COUNTRY_OPTIONS } from '../../config/countries'
 import styles from './AuthForms.module.css'
 
 interface Props {
@@ -11,7 +14,7 @@ interface Props {
   onSwitchToLogin: () => void
 }
 
-const EMPTY: SignupData = { first_name: '', last_name: '', email: '', password: '' }
+const EMPTY: SignupData = { first_name: '', last_name: '', country: '', email: '', password: '' }
 
 export function SignupForm({ onSignedUp, onSwitchToLogin }: Props) {
   const [form, setForm] = useState<SignupData>(EMPTY)
@@ -68,6 +71,17 @@ export function SignupForm({ onSignedUp, onSwitchToLogin }: Props) {
           required
         />
       </div>
+      <SearchSelect
+        label="Country / region"
+        name="country"
+        value={form.country}
+        onChange={(country) => setForm({ ...form, country })}
+        error={fieldErrors.country}
+        placeholder="Select your country / region"
+        noMatchText="No country or region found"
+        options={COUNTRY_OPTIONS}
+        required
+      />
       <TextField
         label="Email"
         name="email"

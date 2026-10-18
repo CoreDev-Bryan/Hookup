@@ -23,7 +23,7 @@ from .models import User
 class UserAddForm(UserCreationForm):
     class Meta:
         model = User
-        fields = ("email", "first_name", "last_name", "is_admin", "email_verified")
+        fields = ("email", "first_name", "last_name", "country", "is_admin", "email_verified")
 
 
 class UserEditForm(UserChangeForm):
@@ -37,16 +37,16 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
     form = UserEditForm
     add_form = UserAddForm
 
-    list_display = ("email", "first_name", "last_name", "role_label", "email_verified", "is_active", "date_joined")
+    list_display = ("email", "first_name", "last_name", "country", "role_label", "email_verified", "is_active", "date_joined")
     list_editable = ("email_verified",)
-    list_filter = ("is_admin", "email_verified", "is_active")
+    list_filter = ("is_admin", "email_verified", "is_active", "country")
     search_fields = ("email", "first_name", "last_name", "phone")
     ordering = ("email",)
     readonly_fields = ("date_joined", "last_login")
 
     fieldsets = (
         ("Login", {"fields": ("email", "password")}),
-        ("Name", {"fields": ("first_name", "last_name")}),
+        ("Name and country", {"fields": ("first_name", "last_name", "country")}),
         ("Role and status", {"fields": ("is_admin", "email_verified", "is_active")}),
         ("Profile", {"fields": ("identity", "address", "phone", "linkedin_url", "website", "photo")}),
         ("Dates", {"fields": ("date_joined", "last_login")}),
@@ -60,7 +60,7 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "first_name", "last_name", "is_admin", "email_verified", "password1", "password2"),
+                "fields": ("email", "first_name", "last_name", "country", "is_admin", "email_verified", "password1", "password2"),
             },
         ),
     )

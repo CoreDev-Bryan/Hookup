@@ -6,6 +6,7 @@ export interface User {
   email: string
   first_name: string
   last_name: string
+  country: string // two-letter code, e.g. 'US' ('' = not set); names in config/countries.ts
   identity: string
   address: string
   phone: string

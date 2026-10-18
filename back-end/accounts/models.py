@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from .countries import COUNTRIES
 from .managers import UserManager
 
 
@@ -28,6 +29,10 @@ class User(AbstractUser):
         default=False,
         help_text="Admins manage testers and positions. Everyone else is a tester.",
     )
+
+    # Asked on the sign-up form (two-letter code, e.g. "US"; list in accounts/countries.py). Empty for
+    # accounts made with Google / Apple until the person sets it on their profile page.
+    country = models.CharField("country / region", max_length=2, choices=COUNTRIES, blank=True)
 
     # ---- Profile page fields --------------------------------------------- #
     identity = models.CharField(max_length=150, blank=True)

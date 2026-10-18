@@ -1,26 +1,36 @@
 /**
  * /portal/profile — profile page inside the worker portal.
- * Name, identity, address, LinkedIn profile, phone, image, personal website.
+ * Name, country / region, address, LinkedIn profile, phone, image, personal website.
  */
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
 import { profileApi } from '../api/profile'
 import { useAuth } from '../auth/useAuth'
+import { SearchSelect } from '../components/SearchSelect'
 import { TextField } from '../components/TextField'
+import { COUNTRY_OPTIONS } from '../config/countries'
 import { PortalHeading } from '../features/portal/PortalLayout'
 import styles from '../features/profile/Profile.module.css'
 import type { User } from '../types'
 
-// Text fields shown on the form, in order. Add/remove here to change the form
-// (the field must also exist in accounts/models.py + serializers.py).
-const FIELDS: { name: keyof User; label: string; type?: string; placeholder?: string; half?: boolean }[] = [
+// Fields shown on the form, in order. Add/remove here to change the form
+// (the field must also exist in accounts/models.py + serializers.py). `options` = a searchable drop-down.
+const FIELDS: {
+  name: keyof User
+  label: string
+  type?: string
+  placeholder?: string
+  half?: boolean
+  options?: { value: string; label: string; keywords?: string }[]
+}[] = [
   { name: 'first_name', label: 'First name', half: true },
   { name: 'last_name', label: 'Last name', half: true },
+  { name: 'country', label: 'Country / region', options: COUNTRY_OPTIONS, placeholder: 'Select your country / region', half: true },
+  { name: 'phone', label: 'Phone', type: 'tel', half: true },
   // { name: 'identity', label: 'Identity' },
   { name: 'address', label: 'Address' },
-  { name: 'phone', label: 'Phone', type: 'tel', half: true },
   { name: 'linkedin_url', label: 'LinkedIn profile', type: 'url', placeholder: 'https://linkedin.com/in/…', half: true },
-  { name: 'website', label: 'Personal website', type: 'url', placeholder: 'https://…' },
+  { name: 'website', label: 'Personal website', type: 'url', placeholder: 'https://…', half: true },
 ]
 
 export function ProfilePage() {
@@ -99,15 +109,30 @@ export function ProfilePage() {
         <div className={styles.grid}>
           {FIELDS.map((f) => (
             <div key={f.name} className={f.half ? '' : styles.full}>
-              <TextField
-                label={f.label}
-                name={f.name}
-                type={f.type ?? 'text'}
-                placeholder={f.placeholder}
-                value={form[f.name]}
-                onChange={update}
-                error={fieldErrors[f.name]}
-              />
+              {f.options ? (
+                <SearchSelect
+                  label={f.label}
+                  name={f.name}
+                  placeholder={f.placeholder}
+                  options={f.options}
+                  value={form[f.name]}
+                  onChange={(value) => {
+                    setForm({ ...form, [f.name]: value })
+                    setStatus('idle')
+                  }}
+                  error={fieldErrors[f.name]}
+                />
+              ) : (
+                <TextField
+                  label={f.label}
+                  name={f.name}
+                  type={f.type ?? 'text'}
+                  placeholder={f.placeholder}
+                  value={form[f.name]}
+                  onChange={update}
+                  error={fieldErrors[f.name]}
+                />
+              )}
             </div>
           ))}
         </div>

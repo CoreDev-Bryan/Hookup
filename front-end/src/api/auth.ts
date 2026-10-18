@@ -6,6 +6,7 @@ export interface SignupData {
   first_name: string
   last_name: string
   email: string
+  country: string // two-letter code, e.g. 'US' (config/countries.ts)
   password: string
 }
 

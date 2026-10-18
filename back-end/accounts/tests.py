@@ -30,7 +30,7 @@ class AuthApiTests(TestCase):
         self.client = APIClient()
 
     def signup(self, **overrides):
-        data = {"first_name": "Tina", "last_name": "Test", "email": "tina@example.com", "password": PASSWORD}
+        data = {"first_name": "Tina", "last_name": "Test", "email": "tina@example.com", "country": "CA", "password": PASSWORD}
         data.update(overrides)
         return self.client.post("/api/auth/signup/", data, format="json")
 
@@ -52,6 +52,20 @@ class AuthApiTests(TestCase):
         self.assertEqual(mail.outbox[0].to, ["tina@example.com"])
         self.assertIn("http://localhost:5173/verify-email?uid=", mail.outbox[0].body)
         self.assertFalse(User.objects.get(email="tina@example.com").email_verified)
+
+    def test_signup_saves_country_and_requires_it(self):
+        self.signup()
+        self.assertEqual(User.objects.get(email="tina@example.com").country, "CA")
+        for bad in ({"country": ""}, {"country": "ZZ"}):
+            res = self.signup(email="other@example.com", **bad)
+            self.assertEqual(res.status_code, 400)
+            self.assertIn("country", res.data)
+        res = self.client.post(
+            "/api/auth/signup/",
+            {"first_name": "A", "last_name": "B", "email": "x@example.com", "password": PASSWORD},
+            format="json",
+        )
+        self.assertEqual(str(res.data["country"][0]), "Please choose your country / region.")
 
     def test_unverified_user_cannot_log_in(self):
         self.signup()
@@ -117,8 +131,10 @@ class AuthApiTests(TestCase):
     def test_profile_requires_login_and_updates(self):
         self.assertEqual(self.client.get("/api/profile/").status_code, 401)
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.verified_token()}")
-        res = self.client.patch("/api/profile/", {"phone": "+1 555 0100", "email": "x@y.com"}, format="json")
+        res = self.client.patch("/api/profile/", {"phone": "+1 555 0100", "email": "x@y.com", "country": "BR"}, format="json")
         self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data["country"], "BR")
+        self.assertEqual(self.client.patch("/api/profile/", {"country": "ZZ"}, format="json").status_code, 400)
         self.assertEqual(res.data["phone"], "+1 555 0100")
         self.assertEqual(res.data["email"], "tina@example.com")  # email is read-only
 
@@ -244,3 +260,17 @@ class MailgunBackendTests(TestCase):
     def test_api_error_raises(self):
         with self.assertRaises(RuntimeError):
             self._send(status_code=401)
+
+
+class CountryListTests(TestCase):
+    def test_front_end_list_matches(self):
+        """front-end/src/config/countries.ts must list the same codes and names as accounts/countries.py."""
+        from pathlib import Path
+
+        from django.conf import settings
+
+        from .countries import COUNTRIES
+
+        ts = (Path(settings.BASE_DIR).parent / "front-end" / "src" / "config" / "countries.ts").read_text("utf-8")
+        front = re.findall(r"""\[['"]([A-Z]{2})['"], (?:'([^']*)'|"([^"]*)")\]""", ts)
+        self.assertEqual([(c, a or b) for c, a, b in front], COUNTRIES)
