@@ -276,17 +276,17 @@ class CountryListTests(TestCase):
         self.assertEqual([(c, a or b) for c, a, b in front], COUNTRIES)
 
 
-class EmailChecklistTests(TestCase):
-    """Users page: "First email sent" / "Final email sent" checkboxes, ticked by hand in the list."""
+class HookedTests(TestCase):
+    """Users page: "Hooked" checkbox, ticked by hand in the list. (The email checkboxes live on Applications.)"""
 
     def test_tick_in_list_and_filter(self):
         admin = User.objects.create_user("boss@example.com", PASSWORD, is_admin=True)
         tina = User.objects.create_user("tina@example.com", PASSWORD, email_verified=True)
         self.client.force_login(admin)
         page = self.client.get("/hookup/accounts/user/?q=tina").content.decode()
-        self.assertIn('name="form-0-first_email_sent"', page)
-        self.assertIn('name="form-0-final_email_sent"', page)
         self.assertIn('name="form-0-hooked"', page)
+        self.assertNotIn("first_email_sent", page)
+        self.assertNotIn("final_email_sent", page)
         res = self.client.post(
             "/hookup/accounts/user/?q=tina",
             {
@@ -294,17 +294,11 @@ class EmailChecklistTests(TestCase):
                 "form-INITIAL_FORMS": "1",
                 "form-0-id": str(tina.pk),
                 "form-0-email_verified": "on",
-                "form-0-first_email_sent": "on",
                 "form-0-hooked": "on",
                 "_save": "Save",
             },
         )
         self.assertEqual(res.status_code, 302)
         tina.refresh_from_db()
-        self.assertEqual(
-            (tina.first_email_sent, tina.final_email_sent, tina.hooked, tina.email_verified), (True, False, True, True)
-        )
+        self.assertEqual((tina.hooked, tina.email_verified), (True, True))
         self.assertIn("tina@example.com", self.client.get("/hookup/accounts/user/?hooked__exact=1").content.decode())
-        listed = self.client.get("/hookup/accounts/user/?first_email_sent__exact=1").content.decode()
-        self.assertIn("tina@example.com", listed)
-        self.assertNotIn("tina@example.com", self.client.get("/hookup/accounts/user/?final_email_sent__exact=1").content.decode())

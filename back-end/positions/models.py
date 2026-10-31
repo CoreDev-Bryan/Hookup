@@ -150,6 +150,10 @@ class Application(models.Model):
     )
     test_submitted_at = models.DateTimeField("submitted on", null=True, blank=True)
 
+    # Admin checklist (ticked by hand on the admin Applications page; the website itself doesn't use them)
+    first_email_sent = models.BooleanField("first email sent", default=False)
+    final_email_sent = models.BooleanField("final email sent", default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

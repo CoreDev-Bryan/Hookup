@@ -35,8 +35,6 @@ class User(AbstractUser):
     country = models.CharField("country / region", max_length=2, choices=COUNTRIES, blank=True)
 
     # Admin checklist (ticked by hand on the admin Users page; the website itself doesn't use them)
-    first_email_sent = models.BooleanField("first email sent", default=False)
-    final_email_sent = models.BooleanField("final email sent", default=False)
     hooked = models.BooleanField("hooked", default=False)
 
     # ---- Profile page fields --------------------------------------------- #

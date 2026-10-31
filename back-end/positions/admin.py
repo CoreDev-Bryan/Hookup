@@ -70,6 +70,8 @@ class ApplicationAdmin(AdminOnlyModelAdmin):
     (date, and how many times). Tick "Application submitted" once their answers are in your Google Form
     responses (then press Save at the bottom of the list); the date is filled in for you.
     Filter "Google Form" → "Opened, not submitted" lists people to remind.
+
+    "First email sent" / "Final email sent": your own checklist — tick them in the list, then Save.
     """
 
     list_display = (
@@ -79,15 +81,26 @@ class ApplicationAdmin(AdminOnlyModelAdmin):
         "status",
         "test_opened",
         "test_submitted",
+        "first_email_sent",
+        "final_email_sent",
         "id_verified",
     )
-    list_editable = ("stage", "status", "test_submitted", "id_verified")
-    list_filter = (TestProgressFilter, "stage", "status", "id_verified", "position")
+    list_editable = ("stage", "status", "test_submitted", "first_email_sent", "final_email_sent", "id_verified")
+    list_filter = (
+        TestProgressFilter,
+        "stage",
+        "status",
+        "first_email_sent",
+        "final_email_sent",
+        "id_verified",
+        "position",
+    )
     search_fields = ("full_name", "email", "user__email", "position__title")
     readonly_fields = ("created_at", "updated_at", "test_opened_at", "test_opened_count", "test_submitted_at")
     autocomplete_fields = ("user", "position")
     fieldsets = (
         ("Hiring process", {"fields": ("stage", "status", "id_verified", "admin_note")}),
+        ("Emails", {"fields": ("first_email_sent", "final_email_sent")}),
         (
             "Google Form (qualification test)",
             {"fields": ("test_opened_at", "test_opened_count", "test_submitted", "test_submitted_at")},
@@ -109,7 +122,11 @@ class ApplicationAdmin(AdminOnlyModelAdmin):
     @admin.display(description="Applicant", ordering="full_name")
     def applicant(self, obj):
         return format_html(
-            '{}<br><span style="color:#8a8fa3;font-size:12px">{}</span>', obj.full_name or "-", obj.email or obj.user.email
+            # long addresses wrap, so the list stays one screen wide
+            '<span style="display:inline-block;max-width:130px;overflow-wrap:anywhere">{}<br>'
+            '<span style="color:#8a8fa3;font-size:12px">{}</span></span>',
+            obj.full_name or "-",
+            obj.email or obj.user.email,
         )
 
     @admin.display(description="Position", ordering="position__title")

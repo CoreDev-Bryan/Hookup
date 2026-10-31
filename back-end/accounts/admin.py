@@ -8,8 +8,9 @@ Admin page for users (testers and admins). All database fields are shown.
   is_staff / is_superuser / groups / permissions are Django's own fields; the
   website doesn't use them (access is decided by is_admin).
 
-"First email sent" / "Final email sent" / "Hooked": your own checklist — tick them straight in the Users list,
-then press Save at the bottom (or on a user's page under "Emails"). Filters for both are on the right.
+"Hooked": your own checkbox — tick it straight in the Users list, then press Save at the bottom
+(or on a user's page under "Emails"). Its filter is on the right. ("First email sent" / "Final email
+sent" are on the Applications page, one per application.)
 
 Support emails per user (admin → Emails to users): the list has "Emails" (how many support emails
 the person got; click the number to see them) and "Last email", both sortable, plus the filter
@@ -74,20 +75,16 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
         "country",
         "email_verified",
         "is_active",
-        "first_email_sent",
-        "final_email_sent",
         "hooked",
         "emails_received_link",
         "last_email",
         "joined",
     )
-    list_editable = ("email_verified", "first_email_sent", "final_email_sent", "hooked")
+    list_editable = ("email_verified", "hooked")
     list_filter = (
         "is_admin",
         "email_verified",
         "is_active",
-        "first_email_sent",
-        "final_email_sent",
         "hooked",
         EmailsReceivedFilter,
         "country",
@@ -102,7 +99,7 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
         ("Role and status", {"fields": ("is_admin", "email_verified", "is_active")}),
         ("Profile", {"fields": ("identity", "address", "phone", "linkedin_url", "website", "photo")}),
         ("Dates", {"fields": ("date_joined", "last_login")}),
-        ("Emails", {"fields": ("first_email_sent", "final_email_sent", "hooked", "emails_history")}),
+        ("Emails", {"fields": ("hooked", "emails_history")}),
         (
             "Django permissions (not used by the website)",
             {"classes": ("collapse",), "fields": ("is_staff", "is_superuser", "groups", "user_permissions")},

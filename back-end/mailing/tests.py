@@ -193,7 +193,7 @@ class EmailsPerUserTests(TestCase):
         self.assertIn(f'?received_by__id__exact={self.bob.pk}">1</a>', page)
         none = self.client.get("/hookup/accounts/user/?emails=0").content.decode()
         self.assertNotIn("ann@example.com", none)
-        sorted_page = self.client.get("/hookup/accounts/user/?o=9").status_code  # sort by the count column
+        sorted_page = self.client.get("/hookup/accounts/user/?o=7").status_code  # sort by the count column
         self.assertEqual(sorted_page, 200)
 
     def test_link_lists_that_users_emails(self):
