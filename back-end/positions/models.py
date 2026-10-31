@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 def lines(text: str) -> list[str]:
@@ -89,6 +90,13 @@ class Application(models.Model):
     Submitting the Apply form moves it to 2 automatically (the test opens right away);
     admins move it forward from there on the admin pages.
     `status` says whether the person is still in the process.
+
+    Qualification test log:
+        test_opened_at / test_opened_count  "Form opened": set by the site when the applicant clicks
+                                            "Start the test" (first time, and how many times) — views.TestOpenedView
+        test_submitted                      "Application submitted": ticked by an admin after finding their
+                                            answers in the Google Form responses
+        test_submitted_at                   "Submitted on": filled in automatically when that box is ticked
     """
 
     class Stage(models.IntegerChoices):
@@ -132,6 +140,16 @@ class Application(models.Model):
     id_verified = models.BooleanField("ID verified", default=False, help_text="Tick after checking their ID.")
     admin_note = models.TextField(blank=True, help_text="Shown to the applicant on their dashboard.")
 
+    # Qualification test log (see the class description)
+    test_opened_at = models.DateTimeField("form opened", null=True, blank=True)
+    test_opened_count = models.PositiveIntegerField("times form opened", default=0)
+    test_submitted = models.BooleanField(
+        "application submitted",
+        default=False,
+        help_text="Tick when their answers appear in your Google Form responses.",
+    )
+    test_submitted_at = models.DateTimeField("submitted on", null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -143,3 +161,13 @@ class Application(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} -> {self.position}"
+
+    def save(self, *args, **kwargs):
+        # keep the "submitted on" date in step with the checkbox
+        if self.test_submitted and not self.test_submitted_at:
+            self.test_submitted_at = timezone.now()
+        elif not self.test_submitted:
+            self.test_submitted_at = None
+        if kwargs.get("update_fields") is not None and "test_submitted" in kwargs["update_fields"]:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "test_submitted_at"}
+        super().save(*args, **kwargs)

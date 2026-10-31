@@ -34,6 +34,11 @@ class User(AbstractUser):
     # accounts made with Google / Apple until the person sets it on their profile page.
     country = models.CharField("country / region", max_length=2, choices=COUNTRIES, blank=True)
 
+    # Admin checklist (ticked by hand on the admin Users page; the website itself doesn't use them)
+    first_email_sent = models.BooleanField("first email sent", default=False)
+    final_email_sent = models.BooleanField("final email sent", default=False)
+    hooked = models.BooleanField("hooked", default=False)
+
     # ---- Profile page fields --------------------------------------------- #
     identity = models.CharField(max_length=150, blank=True)
     address = models.CharField(max_length=255, blank=True)

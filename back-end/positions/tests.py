@@ -148,3 +148,75 @@ class PositionActiveFlagTests(TestCase):
         self.assertTrue(data["With test"]["is_active"])
         self.assertFalse(data["No test yet"]["is_active"])
         self.assertNotIn("test_form_url", data["With test"])
+
+
+class TestLogTests(TestCase):
+    """Qualification test log: opened (by the site) and submitted (ticked by an admin)."""
+
+    def setUp(self):
+        self.ann = User.objects.create_user("ann@example.com", "Str0ng-pass-123", first_name="Ann")
+        self.bob = User.objects.create_user("bob@example.com", "Str0ng-pass-123", first_name="Bob")
+        self.position = Position.objects.create(title="KiCAD Expert", outline="x", test_form_url="https://forms.gle/x")
+        self.app = Application.objects.create(user=self.ann, position=self.position, stage=2, full_name="Ann A")
+        self.client_api = APIClient()
+        self.client_api.force_authenticate(self.ann)
+
+    def url(self, app):
+        return f"/api/positions/applications/{app.pk}/test-opened/"
+
+    def test_opening_is_logged_once_with_count(self):
+        self.assertEqual(self.client_api.post(self.url(self.app)).status_code, 204)
+        self.app.refresh_from_db()
+        first = self.app.test_opened_at
+        self.assertIsNotNone(first)
+        self.client_api.post(self.url(self.app))
+        self.app.refresh_from_db()
+        self.assertEqual((self.app.test_opened_at, self.app.test_opened_count), (first, 2))  # first date kept
+        data = self.client_api.get("/api/positions/applications/").data[0]
+        self.assertIsNotNone(data["test_opened_at"])
+        self.assertFalse(data["test_submitted"])
+
+    def test_only_own_application_and_login_needed(self):
+        other = Application.objects.create(user=self.bob, position=self.position, stage=2)
+        self.assertEqual(self.client_api.post(self.url(other)).status_code, 404)
+        self.assertEqual(APIClient().post(self.url(self.app)).status_code, 401)
+
+    def test_applicant_cannot_mark_own_test_submitted(self):
+        from .serializers import ApplicationSerializer
+
+        self.assertIn("test_submitted", ApplicationSerializer.Meta.read_only_fields)
+
+    def test_submitted_date_follows_checkbox(self):
+        self.app.test_submitted = True
+        self.app.save()
+        self.assertIsNotNone(self.app.test_submitted_at)
+        self.app.test_submitted = False
+        self.app.save()
+        self.assertIsNone(self.app.test_submitted_at)
+
+    def test_admin_list_checkbox_and_filter(self):
+        admin = User.objects.create_user("boss@example.com", "Admin-pass-123", is_admin=True)
+        self.client.force_login(admin)
+        self.client_api.post(self.url(self.app))
+        page = self.client.get("/hookup/positions/application/?test=opened").content.decode()
+        self.assertIn("Ann A", page)
+        self.assertIn('name="form-0-test_submitted"', page)  # editable checkbox in the list
+        self.assertNotIn("Ann A", self.client.get("/hookup/positions/application/?test=submitted").content.decode())
+        # tick it from the list and save
+        res = self.client.post(
+            "/hookup/positions/application/?test=opened",
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "1",
+                "form-0-id": str(self.app.pk),
+                "form-0-stage": "2",
+                "form-0-status": "in_progress",
+                "form-0-test_submitted": "on",
+                "_save": "Save",
+            },
+        )
+        self.assertEqual(res.status_code, 302)
+        self.app.refresh_from_db()
+        self.assertTrue(self.app.test_submitted)
+        self.assertIsNotNone(self.app.test_submitted_at)
+        self.assertIn("Ann A", self.client.get("/hookup/positions/application/?test=submitted").content.decode())

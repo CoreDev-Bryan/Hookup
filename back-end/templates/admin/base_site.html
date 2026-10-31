@@ -41,6 +41,20 @@
     color: #ffffff;
     font-weight: 600;
   }
+  /* lists: let column titles wrap and keep in-list drop-downs compact, so wide lists fit */
+  #changelist #result_list thead th,
+  #changelist #result_list thead th div.text,
+  #changelist #result_list thead th div.text a {
+    white-space: normal;
+  }
+  #changelist #result_list thead th div.text > a,
+  #changelist #result_list thead th div.text > span {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  #changelist #result_list td select {
+    max-width: 120px;
+  }
 </style>
 {% endblock %}
 

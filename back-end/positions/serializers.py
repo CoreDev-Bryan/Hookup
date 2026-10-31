@@ -95,10 +95,21 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "admin_note",
             "test_instructions",
             "test_form_link",
+            "test_opened_at",
+            "test_submitted",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["stage", "status", "id_verified", "admin_note", "created_at", "updated_at"]
+        read_only_fields = [
+            "stage",
+            "status",
+            "id_verified",
+            "admin_note",
+            "test_opened_at",
+            "test_submitted",
+            "created_at",
+            "updated_at",
+        ]
         # Name, email, phone and location are not on the Apply form: they are copied from the
         # applicant's account / profile when the application is created (see create()).
         read_only_fields = read_only_fields + ["full_name", "email", "phone", "location"]

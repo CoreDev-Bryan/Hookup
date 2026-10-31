@@ -84,6 +84,10 @@ export interface Application {
   /** Filled in only once the application reached the Qualification test step. */
   test_instructions: string
   test_form_link: string
+  /** When they first clicked "Start the test" (null = never). */
+  test_opened_at: string | null
+  /** Ticked by an admin once their answers are in the Google Form. */
+  test_submitted: boolean
   created_at: string
   updated_at: string
 }

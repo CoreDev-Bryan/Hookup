@@ -104,6 +104,14 @@ A position with no `test_form_url` is **not active yet**: its card shows a grey 
 `apply.notOpen*`). The Apply page lists it as "(not open yet)" and the server refuses applications to it.
 Paste the test link and it opens for applications right away.
 
+**Who submitted the Google Form (admin → Applications):** when an applicant clicks **Start the test**, the
+site logs it on their application (**Form opened**: first date, and how many times). Google Forms doesn't
+tell the site about answers, so when you see someone's answers in your form's responses, tick
+**Application submitted** — straight in the list, then **Save** at the bottom (the *Submitted on* date is
+filled in for you). The filter *By Google Form* → *Opened, not submitted* lists people who started but never
+sent it (people to remind); *Not opened yet* lists people who never started. The applicant's
+*Qualification tests* page then shows "Submitted — we're reviewing it".
+
 To pre-fill the user's name and email in the form:
 
 1. Open the form in Google Forms → **⋮** (top right) → **Get pre-filled link**.
@@ -193,6 +201,15 @@ The support team can email users from the admin pages (**/hookup/** → *Support
    runs in the background; refresh the page to see *Sent* and the counts. A sent email can't be changed or sent again.
 
 Shortcut: on *Users*, tick people → action **Write an email to the selected users**.
+
+**How many emails each person got:** the *Users* list has an **Emails** column (support emails received —
+click the number to see which ones) and **Last email**; both sort, and the filter *By emails received*
+finds people who got none yet / at least one / 5 or more. Each user's page lists their emails under
+*Support emails*. Only real sends count (not "send a test to me", not the sign-up verification email).
+
+**Your own email checklist:** the *Users* list also has **First email sent**, **Final email sent** and **Hooked** checkboxes.
+The website doesn't set or use them — tick them by hand in the list and press **Save** at the bottom (or on a
+user's page, section *Emails*). Filters for each are on the right, e.g. *By final email sent → No*.
 
 **Reusing an email** (e.g. the same welcome email for people who joined later): open any email → **Reuse for a
 new email** (top right), or tick one in the list → action *Reuse for a new email*. A new draft opens with the same

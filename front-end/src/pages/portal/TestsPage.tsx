@@ -27,19 +27,32 @@ export function TestsPage() {
       )}
       <div className={styles.grid2}>
         {applications?.map((a) => {
-          const state = a.status !== 'in_progress' ? 'closed' : a.stage < 2 ? 'waiting' : a.stage === 2 ? 'open' : 'passed'
+          const state =
+            a.status !== 'in_progress'
+              ? 'closed'
+              : a.stage < 2
+                ? 'waiting'
+                : a.stage > 2
+                  ? 'passed'
+                  : a.test_submitted
+                    ? 'submitted'
+                    : 'open'
           return (
             <section key={a.id} className={styles.card}>
               <div className={styles.itemHead}>
                 <h2 className={styles.itemTitle}>{a.position_title}</h2>
-                <span className={state === 'open' ? styles.pill : state === 'passed' ? styles.pillGood : styles.pillMuted}>
-                  {{ open: 'Ready to take', passed: 'Passed', waiting: 'Not open yet', closed: a.status_label }[state]}
+                <span
+                  className={state === 'open' ? styles.pill : state === 'passed' || state === 'submitted' ? styles.pillGood : styles.pillMuted}
+                >
+                  {{ open: 'Ready to take', submitted: 'Submitted', passed: 'Passed', waiting: 'Not open yet', closed: a.status_label }[state]}
                 </span>
               </div>
               <p className={styles.itemText}>
                 {state === 'open'
                   ? 'Your test is ready. It takes about 30 minutes; take it when you have time to focus.'
-                  : state === 'passed'
+                  : state === 'submitted'
+                    ? "We received your test and we're reviewing it. We'll let you know the result."
+                    : state === 'passed'
                     ? 'You passed this test. Well done!'
                     : state === 'waiting'
                       ? 'The test opens here when your application reaches this step.'

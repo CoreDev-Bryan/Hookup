@@ -13,4 +13,7 @@ export const positionsApi = {
 
   /** The Apply form. FormData because of the resume file. */
   apply: (data: FormData) => api<Application>('/positions/applications/', 'POST', data),
+
+  /** Logs that the applicant opened their qualification test (shown on the admin Applications page). */
+  testOpened: (applicationId: number) => api<void>(`/positions/applications/${applicationId}/test-opened/`, 'POST'),
 }

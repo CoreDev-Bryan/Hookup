@@ -5,9 +5,13 @@ API endpoints for positions and applications.
     GET  /api/positions/<id>/            -> public  one position
     GET  /api/positions/applications/    -> login   my applications (hiring progress, qualification test)
     POST /api/positions/applications/    -> login   the Apply form (multipart: resume file)
+    POST /api/positions/applications/<id>/test-opened/  -> login  the applicant clicked "Start the test"
+                                                           (logged as "Form opened" on the admin pages)
 """
 
+from django.db.models import F
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
@@ -48,3 +52,13 @@ class ApplicationListView(APIView):
         return Response(
             ApplicationSerializer(application, context={"request": request}).data, status=status.HTTP_201_CREATED
         )
+
+
+class TestOpenedView(APIView):
+    """Logs that the applicant opened their qualification test (the Google Form opens in a new tab)."""
+
+    def post(self, request, pk):
+        application = get_object_or_404(Application, pk=pk, user=request.user)
+        Application.objects.filter(pk=application.pk).update(test_opened_count=F("test_opened_count") + 1)
+        Application.objects.filter(pk=application.pk, test_opened_at__isnull=True).update(test_opened_at=timezone.now())
+        return Response(status=status.HTTP_204_NO_CONTENT)

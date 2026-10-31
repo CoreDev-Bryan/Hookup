@@ -15,6 +15,7 @@ import base64
 
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.auth import get_user_model
 from django.http import HttpResponseRedirect
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -68,6 +69,18 @@ class SupportEmailAdmin(AdminOnlyModelAdmin):
     list_filter = ("status", "audience")
     search_fields = ("subject", "message")
     actions = ("reuse",)
+
+    def changelist_view(self, request, extra_context=None):
+        user_id = request.GET.get("received_by__id__exact", "")
+        if user_id.isdigit():  # opened from the Users page: say whose emails these are
+            user = get_user_model().objects.filter(pk=user_id).first()
+            if user:
+                extra_context = {**(extra_context or {}), "title": f"Support emails received by {user.email}"}
+        return super().changelist_view(request, extra_context)
+
+    def lookup_allowed(self, lookup, value, request=None):
+        # ?received_by__id__exact=<user id>: the emails one person got (link on the Users page)
+        return lookup == "received_by__id__exact" or super().lookup_allowed(lookup, value, request)
     autocomplete_fields = ("recipients", "position")
     fieldsets = (
         ("Email", {"fields": ("copied_from", "reused_from", "subject", "message", "message_preview"), "description": FORMAT_HELP}),

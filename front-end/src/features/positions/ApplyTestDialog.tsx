@@ -4,8 +4,10 @@
  *   text → positions_position.test_instructions   link → positions_position.test_form_url
  * Only shown once an admin moved the application to the "Qualification test" step.
  * Answers arrive in your Google Form responses.
+ * Clicking "Start the test" is logged on the application (admin pages → Applications → "Form opened").
  */
 import { Modal } from '../../components/Modal'
+import { positionsApi } from '../../api/positions'
 import type { Application } from '../../types'
 import styles from './Positions.module.css'
 
@@ -30,7 +32,15 @@ export function ApplyTestDialog({ application, onClose }: Props) {
           Close
         </button>
         {hasForm ? (
-          <a className="btn btn-primary" href={application.test_form_link} target="_blank" rel="noopener noreferrer">
+          <a
+            className="btn btn-primary"
+            href={application.test_form_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              positionsApi.testOpened(application.id).catch(() => {}) // just a log: never block the test
+            }}
+          >
             Start the test ↗
           </a>
         ) : (

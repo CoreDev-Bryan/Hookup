@@ -166,6 +166,50 @@ class ReuseTests(TestCase):
         self.assertTrue(response["Location"].endswith(f"/add/?copy_from={self.original.pk}"))
 
 
+@override_settings(MAILING_SEND_NOW=True)
+class EmailsPerUserTests(TestCase):
+    """Users page: how many support emails each person received."""
+
+    def setUp(self):
+        self.admin = User.objects.create_user(email="boss@example.com", password="Admin-pass-123", is_admin=True)
+        self.ann = User.objects.create_user(email="ann@example.com", password="x-Pass-12345", email_verified=True)
+        self.bob = User.objects.create_user(email="bob@example.com", password="x-Pass-12345")
+        self.client.force_login(self.admin)
+        for subject, audience in (("First news", "verified"), ("Second news", "verified"), ("To all", "all")):
+            self.client.post(
+                "/hookup/mailing/supportemail/add/",
+                {"subject": subject, "message": "<p>Hi</p>", "audience": audience, "_send_all": "1"},
+            )
+        # a test send doesn't count
+        self.client.post(
+            "/hookup/mailing/supportemail/add/",
+            {"subject": "Draft", "message": "<p>Hi</p>", "audience": "all", "_send_test": "1"},
+        )
+
+    def test_users_list_shows_counts_and_filters(self):
+        page = self.client.get("/hookup/accounts/user/").content.decode()
+        self.assertIn("Last email", page)
+        self.assertIn(f'?received_by__id__exact={self.ann.pk}">3</a>', page)
+        self.assertIn(f'?received_by__id__exact={self.bob.pk}">1</a>', page)
+        none = self.client.get("/hookup/accounts/user/?emails=0").content.decode()
+        self.assertNotIn("ann@example.com", none)
+        sorted_page = self.client.get("/hookup/accounts/user/?o=9").status_code  # sort by the count column
+        self.assertEqual(sorted_page, 200)
+
+    def test_link_lists_that_users_emails(self):
+        page = self.client.get(f"/hookup/mailing/supportemail/?received_by__id__exact={self.bob.pk}").content.decode()
+        self.assertIn("To all", page)
+        self.assertNotIn("First news", page)
+        self.assertIn("Support emails received by bob@example.com", page)
+
+    def test_user_page_lists_emails(self):
+        page = self.client.get(f"/hookup/accounts/user/{self.ann.pk}/change/").content.decode()
+        self.assertIn("<strong>3 emails</strong>", page)
+        for subject in ("First news", "Second news", "To all"):
+            self.assertIn(subject, page)
+        self.assertNotIn("Draft", page)
+
+
 class FormattingTests(TestCase):
     def render(self, message, name="Ann"):
         from .formatting import render_message
