@@ -203,6 +203,7 @@ class TestLogTests(TestCase):
         self.assertIn('name="form-0-test_submitted"', page)  # editable checkbox in the list
         self.assertIn('name="form-0-first_email_sent"', page)
         self.assertIn('name="form-0-final_email_sent"', page)
+        self.assertIn('name="form-0-qualification_failed"', page)
         self.assertNotIn("Ann A", self.client.get("/hookup/positions/application/?test=submitted").content.decode())
         # tick it from the list and save
         res = self.client.post(
@@ -215,6 +216,7 @@ class TestLogTests(TestCase):
                 "form-0-status": "in_progress",
                 "form-0-test_submitted": "on",
                 "form-0-first_email_sent": "on",
+                "form-0-qualification_failed": "on",
                 "_save": "Save",
             },
         )
@@ -224,4 +226,8 @@ class TestLogTests(TestCase):
         self.assertIsNotNone(self.app.test_submitted_at)
         self.assertIn("Ann A", self.client.get("/hookup/positions/application/?test=submitted").content.decode())
         self.assertEqual((self.app.first_email_sent, self.app.final_email_sent), (True, False))
+        self.assertTrue(self.app.qualification_failed)
+        self.assertIn(
+            "Ann A", self.client.get("/hookup/positions/application/?qualification_failed__exact=1").content.decode()
+        )
         self.assertIn("Ann A", self.client.get("/hookup/positions/application/?first_email_sent__exact=1").content.decode())

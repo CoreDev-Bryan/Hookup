@@ -71,7 +71,8 @@ class ApplicationAdmin(AdminOnlyModelAdmin):
     responses (then press Save at the bottom of the list); the date is filled in for you.
     Filter "Google Form" → "Opened, not submitted" lists people to remind.
 
-    "First email sent" / "Final email sent": your own checklist — tick them in the list, then Save.
+    "Qualification failed", "First email sent", "Final email sent": your own checkboxes — tick them in the
+    list, then Save. The website doesn't use them.
     """
 
     list_display = (
@@ -81,15 +82,25 @@ class ApplicationAdmin(AdminOnlyModelAdmin):
         "status",
         "test_opened",
         "test_submitted",
+        "qualification_failed",
         "first_email_sent",
         "final_email_sent",
         "id_verified",
     )
-    list_editable = ("stage", "status", "test_submitted", "first_email_sent", "final_email_sent", "id_verified")
+    list_editable = (
+        "stage",
+        "status",
+        "test_submitted",
+        "qualification_failed",
+        "first_email_sent",
+        "final_email_sent",
+        "id_verified",
+    )
     list_filter = (
         TestProgressFilter,
         "stage",
         "status",
+        "qualification_failed",
         "first_email_sent",
         "final_email_sent",
         "id_verified",
@@ -103,7 +114,15 @@ class ApplicationAdmin(AdminOnlyModelAdmin):
         ("Emails", {"fields": ("first_email_sent", "final_email_sent")}),
         (
             "Google Form (qualification test)",
-            {"fields": ("test_opened_at", "test_opened_count", "test_submitted", "test_submitted_at")},
+            {
+                "fields": (
+                    "test_opened_at",
+                    "test_opened_count",
+                    "test_submitted",
+                    "test_submitted_at",
+                    "qualification_failed",
+                )
+            },
         ),
         ("Applicant", {"fields": ("user", "position")}),
         ("Personal information", {"fields": ("full_name", "email", "phone", "location")}),

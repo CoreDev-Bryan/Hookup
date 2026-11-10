@@ -207,8 +207,8 @@ click the number to see which ones) and **Last email**; both sort, and the filte
 finds people who got none yet / at least one / 5 or more. Each user's page lists their emails under
 *Support emails*. Only real sends count (not "send a test to me", not the sign-up verification email).
 
-**Your own checklists:** the *Applications* list has **First email sent** and **Final email sent** checkboxes
-(one set per application), and the *Users* list has **Hooked**. The website doesn't set or use them — tick
+**Your own checklists:** the *Applications* list has **Qualification failed**, **First email sent** and **Final email
+sent** checkboxes (one set per application), and the *Users* list has **Hooked**. The website doesn't set or use them — tick
 them by hand in the list and press **Save** at the bottom (or on the application's / user's page, section
 *Emails*). Each has a filter on the right, e.g. *By final email sent → No*.
 

@@ -149,6 +149,9 @@ class Application(models.Model):
         help_text="Tick when their answers appear in your Google Form responses.",
     )
     test_submitted_at = models.DateTimeField("submitted on", null=True, blank=True)
+    qualification_failed = models.BooleanField(
+        "qualification failed", default=False, help_text="Tick when they didn't pass the qualification test."
+    )
 
     # Admin checklist (ticked by hand on the admin Applications page; the website itself doesn't use them)
     first_email_sent = models.BooleanField("first email sent", default=False)
