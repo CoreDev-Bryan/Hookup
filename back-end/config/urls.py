@@ -8,6 +8,7 @@ Top-level URL map. Every API route lives under /api/.
     /api/faqs/          -> faqs/urls.py       (landing-page FAQ)
     /api/portal/...     -> portal/urls.py     (worker portal: dashboard, training, projects, tasks)
     /api/contact/       -> contact/urls.py    (About page contact form)
+    /api/trading-test/  -> tradingtest/urls.py (built-in trading qualification test)
     /hookup/            -> admin pages to manage the database (users with is_admin = 1)
                            (address set in settings.py -> ADMIN_URL)
     /media/...          -> uploaded files (development only)
@@ -27,6 +28,7 @@ urlpatterns = [
     path("api/faqs/", include("faqs.urls")),
     path("api/portal/", include("portal.urls")),
     path("api/contact/", include("contact.urls")),
+    path("api/trading-test/", include("tradingtest.urls")),
 ]
 
 if settings.DEBUG:

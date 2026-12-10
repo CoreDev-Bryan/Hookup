@@ -9,6 +9,11 @@ Once sent, an email can't be changed or sent again — reuse it instead:
     the original or an earlier copy, so you can send the same email to people who joined since.
     On a new email, "Start from a previous email" loads an earlier email's text into it.
 On the Users page, select users → action "Write an email to the selected users" opens a new email for them.
+
+Attachments: the "Attachments" table under the message (one row per file; more rows appear as needed).
+Files go with every copy, the test included. Limits and blocked file types: mailing/models.py.
+Files are private (not on the public /media/ address): the links on this page download them for admins.
+Reusing an email also attaches its files to the new one (untick "Also attach its files" to leave them out).
 """
 
 import base64
@@ -16,16 +21,19 @@ import base64
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
-from django.http import HttpResponseRedirect
+from django.core.exceptions import ValidationError
+from django.forms.models import BaseInlineFormSet
+from django.http import FileResponse, Http404, HttpResponseRedirect
 from django.template.loader import render_to_string
-from django.urls import reverse
+from django.template.defaultfilters import filesizeformat
+from django.urls import path, reverse
 from django.utils.html import escape, format_html, format_html_join
 
-from config.admin_site import AdminOnlyModelAdmin, admin_site
+from config.admin_site import AdminOnlyInlineMixin, AdminOnlyModelAdmin, admin_site
 from config.mail import LOGO_FILE, email_context
 
 from .formatting import render_message
-from .models import SupportEmail
+from .models import ATTACHMENTS_MAX_MB, SupportEmail, SupportEmailAttachment
 from .sending import send_test, start_sending
 
 # shown above the message box
@@ -62,10 +70,52 @@ def preview_shell() -> str:
 PREVIOUS_LIMIT = 50  # emails listed in "Start from a previous email"
 
 
+class AttachmentFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        total = 0
+        for form in self.forms:
+            if not getattr(form, "cleaned_data", None) or form.cleaned_data.get("DELETE"):
+                continue
+            file = form.cleaned_data.get("file")
+            total += getattr(file, "size", 0) or 0
+        if total > ATTACHMENTS_MAX_MB * 1024 * 1024:
+            raise ValidationError(
+                f"All attachments together are {filesizeformat(total)}; at most {ATTACHMENTS_MAX_MB} MB per email. "
+                "Remove a file or share big files as a link."
+            )
+
+
+class AttachmentInline(AdminOnlyInlineMixin, admin.TabularInline):
+    model = SupportEmailAttachment
+    formset = AttachmentFormSet
+    extra = 1
+    fields = ("file", "name", "file_size")
+    readonly_fields = ("file_size",)
+    verbose_name_plural = "Attachments (sent with every copy, the test too)"
+
+    @admin.display(description="Size")
+    def file_size(self, obj):
+        return filesizeformat(obj.size) if obj and obj.pk else "-"
+
+    def _editable(self, request, obj):
+        return admin_site.has_permission(request) and (obj is None or obj.status == SupportEmail.Status.DRAFT)
+
+    def has_add_permission(self, request, obj=None):
+        return self._editable(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return self._editable(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return self._editable(request, obj)
+
+
 @admin.register(SupportEmail, site=admin_site)
 class SupportEmailAdmin(AdminOnlyModelAdmin):
     change_form_template = "admin/mailing/supportemail/change_form.html"
-    list_display = ("subject", "audience", "status", "sent_count", "failed_count", "sent_at", "created_by")
+    inlines = [AttachmentInline]
+    list_display = ("subject", "audience", "status", "files", "sent_count", "failed_count", "sent_at", "created_by")
     list_filter = ("status", "audience")
     search_fields = ("subject", "message")
     actions = ("reuse",)
@@ -77,6 +127,32 @@ class SupportEmailAdmin(AdminOnlyModelAdmin):
             if user:
                 extra_context = {**(extra_context or {}), "title": f"Support emails received by {user.email}"}
         return super().changelist_view(request, extra_context)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("attachments")
+
+    @admin.display(description="Files")
+    def files(self, obj):
+        count = len(obj.attachments.all())
+        return f"📎 {count}" if count else "-"
+
+    def get_urls(self):
+        download = self.admin_site.admin_view(self.download_attachment)
+        return [
+            path("attachment/<path:name>", download, name="mailing_supportemail_attachment"),
+            *super().get_urls(),
+        ]
+
+    def download_attachment(self, request, name):
+        """Admins only (admin_view checks the login): attachments are not on the public media address."""
+        attachment = SupportEmailAttachment.objects.filter(file=name).first()
+        if attachment is None or not self.has_view_permission(request):
+            raise Http404("No such attachment.")
+        try:
+            handle = attachment.file.open("rb")
+        except FileNotFoundError as error:
+            raise Http404("The file is missing on the server.") from error
+        return FileResponse(handle, as_attachment=True, filename=attachment.display_name)
 
     def lookup_allowed(self, lookup, value, request=None):
         # ?received_by__id__exact=<user id>: the emails one person got (link on the Users page)
@@ -232,6 +308,15 @@ class SupportEmailAdmin(AdminOnlyModelAdmin):
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
 
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # a reused email also gets the files of the email it came from (unless unticked on the page)
+        source_id = request.GET.get("copy_from", "")
+        if not change and source_id.isdigit() and request.POST.get("_copy_attachments"):
+            for attachment in SupportEmailAttachment.objects.filter(email_id=source_id):
+                # the same stored file: nothing is uploaded twice
+                SupportEmailAttachment.objects.create(email=form.instance, file=attachment.file.name, name=attachment.name)
+
     def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
         context["is_draft"] = obj is None or obj.status == SupportEmail.Status.DRAFT
         context["recipient_count"] = obj.recipient_users().count() if obj and obj.pk else None
@@ -240,6 +325,10 @@ class SupportEmailAdmin(AdminOnlyModelAdmin):
             context["previous_emails"] = SupportEmail.objects.only("pk", "subject", "status", "sent_at")[:PREVIOUS_LIMIT]
             context["copy_from"] = request.GET.get("copy_from", "")
             context["reuse_source"] = self._source_from(request)
+            copy_from = request.GET.get("copy_from", "")
+            context["reuse_attachments"] = (
+                SupportEmailAttachment.objects.filter(email_id=copy_from) if copy_from.isdigit() else []
+            )
         return super().render_change_form(request, context, add, change, form_url, obj)
 
     def _after_save(self, request, obj):

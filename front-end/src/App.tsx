@@ -14,7 +14,8 @@
  *   /portal/positions       all open positions (apply from here)
  *   /portal/applications    hiring progress of each application
  *   /portal/training        training modules
- *   /portal/tests           qualification tests (Google Forms)
+ *   /portal/tests           qualification tests (Google Forms, or the built-in trading test)
+ *   /portal/trading-test/:applicationId   the built-in trading test (positions with test type "Trading test")
  *   /portal/projects        my projects
  *   /portal/tasks           my tasks
  *   /portal/payments        earnings
@@ -38,6 +39,7 @@ import { PortalPositionsPage } from './pages/portal/PositionsPage'
 import { ProjectsPage } from './pages/portal/ProjectsPage'
 import { TasksPage } from './pages/portal/TasksPage'
 import { TestsPage } from './pages/portal/TestsPage'
+import { TradingTestPage } from './pages/portal/TradingTestPage'
 import { TrainingPage } from './pages/portal/TrainingPage'
 import { PositionsPage } from './pages/PositionsPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -74,6 +76,7 @@ export default function App() {
             <Route path="applications" element={<ApplicationsPage />} />
             <Route path="training" element={<TrainingPage />} />
             <Route path="tests" element={<TestsPage />} />
+            <Route path="trading-test/:applicationId" element={<TradingTestPage />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="tasks" element={<TasksPage />} />
             <Route path="payments" element={<PaymentsPage />} />

@@ -7,7 +7,7 @@ from .prefill import personalize_form_url
 class PositionSerializer(serializers.ModelSerializer):
     """Everything the Careers page and the details popup show. Public (no login needed).
     The qualification test link is NOT here: it is only sent with an application (see below).
-    `is_active` only says whether a test link is set (= the position is active), not what it is."""
+    `is_active` only says whether the qualification test is ready (= the position is active)."""
 
     category_label = serializers.CharField(source="get_category_display", read_only=True)
     employment_type_label = serializers.CharField(source="get_employment_type_display", read_only=True)
@@ -43,8 +43,8 @@ class PositionSerializer(serializers.ModelSerializer):
         ]
 
     def get_is_active(self, obj):
-        """Active = the admin has set the qualification test (Google Form) link."""
-        return bool(obj.test_form_url)
+        """Active = the qualification test is ready (Google Form link set, or trading scenarios loaded)."""
+        return obj.has_test
 
     def get_highlights(self, obj):
         return lines(obj.highlights)
@@ -71,6 +71,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
     # Qualification test: only filled in once the application reached that step
     test_instructions = serializers.SerializerMethodField()
     test_form_link = serializers.SerializerMethodField()
+    # "form" = Google Form (test_form_link), "trading" = built-in trading test (/portal/trading-test/<id>)
+    test_kind = serializers.CharField(source="position.test_type", read_only=True)
 
     class Meta:
         model = Application
@@ -95,6 +97,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "admin_note",
             "test_instructions",
             "test_form_link",
+            "test_kind",
             "test_opened_at",
             "test_submitted",
             "created_at",
@@ -129,14 +132,14 @@ class ApplicationSerializer(serializers.ModelSerializer):
         return obj.position.test_instructions if self._test_open(obj) else ""
 
     def get_test_form_link(self, obj):
-        if not self._test_open(obj):
+        if not self._test_open(obj) or obj.position.test_type != Position.TestType.GOOGLE_FORM:
             return ""
         return personalize_form_url(obj.position.test_form_url, obj.user)
 
     def validate_position(self, position):
         if not position.is_active:
             raise serializers.ValidationError("This position is closed.")
-        if not position.test_form_url:  # not active yet: the qualification test isn't ready
+        if not position.has_test:  # not active yet: the qualification test isn't ready
             raise serializers.ValidationError("This position isn't accepting applications yet. Please check back soon.")
         user = self.context["request"].user
         if Application.objects.filter(user=user, position=position).exists():

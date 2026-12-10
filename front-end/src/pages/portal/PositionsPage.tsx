@@ -1,6 +1,6 @@
 /**
  * /portal/positions — all open positions inside the worker portal (same cards and details popup
- * as the Careers page). Positions already applied to show "Applied ✓ View progress".
+ * as the Careers page). Positions already applied to are greyed out with a disabled "Applied ✓" button.
  */
 import { useCallback, useState } from 'react'
 import { positionsApi } from '../../api/positions'

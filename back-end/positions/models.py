@@ -19,6 +19,8 @@ class Position(models.Model):
     Qualification test (portal, once an admin moves the application to that step):
                                 test_instructions + a button to test_form_url
     Fields that hold lists (highlights, responsibilities, requirements, why_apply): one item per line.
+    test_type: "Google Form" (test_form_url) or "Trading test" (built in, see the tradingtest app).
+    A position is open for applications (green dot) once its test is ready: see has_test.
     """
 
     class Category(models.TextChoices):
@@ -30,6 +32,10 @@ class Position(models.Model):
         EVALUATION = "evaluation", "AI/LLM evaluation"
         QA = "qa", "QA testing"
         OTHER = "other", "Other"
+
+    class TestType(models.TextChoices):
+        GOOGLE_FORM = "form", "Google Form"
+        TRADING = "trading", "Trading test (built in)"
 
     class EmploymentType(models.TextChoices):
         CONTRACT = "contract", "Contract"
@@ -59,7 +65,14 @@ class Position(models.Model):
     )
     pay = models.CharField(max_length=60, blank=True, help_text='e.g. "$45/hr" or "$200 per task". Empty = hidden.')
 
-    # Qualification test = a Google Form (answers stay in Google Forms)
+    # Qualification test: a Google Form (answers stay in Google Forms) or the built-in trading test
+    test_type = models.CharField(
+        max_length=8,
+        choices=TestType.choices,
+        default=TestType.GOOGLE_FORM,
+        help_text='"Trading test": candidates trade replayed real BTC candles and review a trading agent '
+        "(price data: admin → Trading test → Price data pools). The Google Form link is then not needed.",
+    )
     test_instructions = models.TextField(
         blank=True, help_text="Shown on the Qualification test page of the portal. Line breaks are kept."
     )
@@ -79,6 +92,15 @@ class Position(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def has_test(self) -> bool:
+        """The qualification test is ready, so the position accepts applications."""
+        if self.test_type == self.TestType.TRADING:
+            from tradingtest.models import PricePool
+
+            return PricePool.objects.filter(is_active=True).exists()
+        return bool(self.test_form_url)
 
 
 class Application(models.Model):

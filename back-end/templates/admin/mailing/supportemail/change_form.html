@@ -4,6 +4,7 @@
     - "Reuse for a new email" (top right of an existing email)
     - on a new email: "Start from a previous email" (loads an earlier email's subject and message)
     - "Save and send a test to me" and "Save and send to all recipients" buttons
+    - when reusing an email: "Also attach its files" (mailing/admin.py → save_related)
     - live preview: the Preview frame (mailing/admin.py → message_preview) updates while the subject or
       message is edited, without saving
 {% endcomment %}
@@ -29,6 +30,13 @@
           Reusing <a href="{% url 'admin:mailing_supportemail_change' reuse_source.pk %}">{{ reuse_source.subject }}</a>.
           With “Skip people who already got it” ticked, anyone who received it (or an earlier copy) is left out.
         </div>
+      {% endif %}
+      {% if reuse_attachments %}
+        <label style="display:block;margin-top:8px;color:#475569">
+          <input type="checkbox" name="_copy_attachments" value="1" form="supportemail_form" checked>
+          Also attach its files:
+          {% for f in reuse_attachments %}<a href="{{ f.file.url }}">{{ f.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </label>
       {% endif %}
       <div style="margin-top:6px;color:#8a8fa3;font-size:12px">Picking an email replaces the subject and message below.</div>
     </div>

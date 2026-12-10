@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "portal",
     "contact",
     "mailing",
+    "tradingtest",
 ]
 
 MIDDLEWARE = [
@@ -186,5 +187,8 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"  # `manage.py collectstatic` copies admin CSS/JS here (served by nginx)
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"  # profile photos, position images
+# Files that must NOT be public (nginx serves media/ to anyone, but not this folder):
+# support email attachments (mailing app; admins download them through the admin pages).
+PRIVATE_FILES_ROOT = BASE_DIR / "private"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

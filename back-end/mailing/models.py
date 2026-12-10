@@ -10,15 +10,62 @@ Each person gets their own copy (nobody sees the other addresses). In the subjec
 {name} is replaced by the person's first name. The message is HTML (mailing/formatting.py).
 Sending: mailing/sending.py.
 
+Attachments (SupportEmailAttachment): files added on the email's admin page go with every copy.
+They are stored in PRIVATE_FILES_ROOT (not the public media folder); admins download them through
+the admin page. Limits: ATTACHMENT_MAX_MB per file, ATTACHMENTS_MAX_MB in total, no program files.
+
 Reusing an email: "Reuse for a new email" copies its subject and message into a new draft. The new email
 remembers the original (`copied_from`, always the first email of the series), and with
 `skip_already_received` it leaves out everyone who already got any email of that series (`received_by`
 lists who each email was sent to) — handy for sending the same email again to people who joined later.
 """
 
+from pathlib import Path
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
 from django.db import models
+from django.urls import reverse
+from django.utils.deconstruct import deconstructible
+
+ATTACHMENT_MAX_MB = 10  # one file
+ATTACHMENTS_MAX_MB = 15  # all files of one email (mail providers refuse emails over ~20-25 MB)
+# email providers (Gmail, Outlook) block these, so the email would bounce
+BLOCKED_EXTENSIONS = {
+    ".exe", ".bat", ".cmd", ".com", ".scr", ".msi", ".msp", ".dll", ".jar", ".js", ".jse", ".vbs", ".vbe",
+    ".ps1", ".psm1", ".sh", ".apk", ".app", ".cpl", ".hta", ".lnk", ".reg", ".wsf", ".pif", ".iso",
+}
+
+
+@deconstructible
+class PrivateStorage(FileSystemStorage):
+    """Files in settings.PRIVATE_FILES_ROOT/<subfolder>; links go through the admin page (login required)."""
+
+    def __init__(self, subfolder="email_attachments"):
+        self.subfolder = subfolder
+        super().__init__()
+
+    @property
+    def base_location(self):
+        return Path(settings.PRIVATE_FILES_ROOT) / self.subfolder
+
+    @property
+    def location(self):
+        return str(Path(self.base_location).resolve())
+
+    def url(self, name):
+        return reverse("admin:mailing_supportemail_attachment", args=[name])
+
+
+def check_attachment(file) -> None:
+    if Path(file.name).suffix.lower() in BLOCKED_EXTENSIONS:
+        raise ValidationError(
+            "Program and script files can't be sent by email (mail providers block them). Zip it or share a link."
+        )
+    if file.size > ATTACHMENT_MAX_MB * 1024 * 1024:
+        raise ValidationError(f"The file is too big: at most {ATTACHMENT_MAX_MB} MB per file.")
 
 
 class SupportEmail(models.Model):
@@ -117,3 +164,35 @@ class SupportEmail(models.Model):
         return get_user_model().objects.filter(
             received_support_emails__in=self.series().exclude(pk=self.pk)
         ).distinct()
+
+
+class SupportEmailAttachment(models.Model):
+    email = models.ForeignKey(SupportEmail, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(
+        upload_to="%Y/%m/",
+        storage=PrivateStorage(),
+        validators=[check_attachment],
+        max_length=255,
+        help_text=f"At most {ATTACHMENT_MAX_MB} MB per file and {ATTACHMENTS_MAX_MB} MB per email.",
+    )
+    name = models.CharField(max_length=200, blank=True, help_text="File name people see. Empty = the uploaded name.")
+    size = models.PositiveIntegerField(default=0, editable=False)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["email", "pk"]
+        verbose_name = "attachment"
+
+    def __str__(self):
+        return self.display_name
+
+    @property
+    def display_name(self) -> str:
+        return self.name or Path(self.file.name).name
+
+    def save(self, *args, **kwargs):
+        if self.file:
+            self.size = self.file.size
+            if not self.name:
+                self.name = Path(self.file.name).name[:200]
+        super().save(*args, **kwargs)

@@ -19,7 +19,7 @@ export interface Service extends Feature {
 
 export interface Tool {
   name: string
-  category: 'pcb' | '3d' | 'cad' | 'engine'
+  category: 'pcb' | '3d' | 'cad' | 'engine' | 'finance'
   logo?: string
   color?: string
 }
@@ -42,10 +42,10 @@ export const site = {
     highlight: 'work like experts.',
     highlightOnNewLine: true, // start the highlighted words on a new line
     subtitle:
-      'Use your PCB, CAD or 3D skills to evaluate AI work, create expert examples and get paid for project-based contributions.',
+      'Use your expertise in engineering, design, finance, or trading to evaluate AI work, create expert-level examples, and get paid for project-based contributions.',
     primaryCta: 'Join as an Expert',
     secondaryCta: 'See open opportunities',
-    chips: ['PCB & product CAD', '3D & character design', 'AI training data'],
+    chips: ['Financial Analysis & Trading', 'PCB & product CAD', '3D & character design', 'AI training data'],
     image: '/hero-engivexlab.webp',
     alt: 'Experts at work on glass cards: a PCB board, a QA checklist, a 3D mesh part, an annotated cube and image labelling',
     status: '', // small pill on the picture (empty = hidden)
@@ -55,7 +55,7 @@ export const site = {
   /**
    * Tools in the scrolling strip under the hero ("Works with the tools you already know").
    *   name      shown on the pill
-   *   category  'pcb' | '3d' | 'cad' | 'engine' — picks the small icon on the pill
+   *   category  'pcb' | '3d' | 'cad' | 'engine' | 'finance' — picks the small icon on the pill
    *   logo      the official logo, a file in front-end/public/tools/ (get it from the company's
    *             brand / press page). Until the file is there, the pill shows a small stand-in icon.
    *   color     colour of the icon (e.g. the brand colour)
@@ -74,6 +74,11 @@ export const site = {
     { name: '3D MAX', category: '3d', logo: '/tools/3dsmax.svg', color: '#0b8ea5' },
     { name: 'Unity', category: 'engine', logo: '/tools/unity.svg', color: '#222c37' },
     { name: 'Solid Works', category: 'cad', logo: '/tools/solidworks.svg', color: '#da291c' },
+    // financial experts (trading / AI trading agents)
+    { name: 'Binance', category: 'finance', logo: '/tools/binance.svg', color: '#131722' },
+    { name: 'MetaTrader 5', category: 'finance', logo: '/tools/metatrader5.svg', color: '#2a6ad8' },
+    { name: 'Bloomberg Terminal', category: 'finance', logo: '/tools/bloomberg.svg', color: '#000000' },
+    { name: 'QuantConnect', category: 'finance', logo: '/tools/quantconnect.svg', color: '#f5ae29' },
   ] as Tool[],
 
   /**

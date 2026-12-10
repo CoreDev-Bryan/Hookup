@@ -5,7 +5,9 @@
  * Only shown once an admin moved the application to the "Qualification test" step.
  * Answers arrive in your Google Form responses.
  * Clicking "Start the test" is logged on the application (admin pages → Applications → "Form opened").
+ * Positions whose test type is "Trading test" open the built-in test (/portal/trading-test/<id>) instead.
  */
+import { Link } from 'react-router-dom'
 import { Modal } from '../../components/Modal'
 import { positionsApi } from '../../api/positions'
 import type { Application } from '../../types'
@@ -18,6 +20,8 @@ interface Props {
 
 export function ApplyTestDialog({ application, onClose }: Props) {
   const hasForm = Boolean(application.test_form_link)
+  const trading =
+    application.test_kind === 'trading' && application.stage === 2 && application.status === 'in_progress'
 
   return (
     <Modal title={`Qualification test: ${application.position_title}`} onClose={onClose} width={600}>
@@ -31,7 +35,11 @@ export function ApplyTestDialog({ application, onClose }: Props) {
         <button className="btn btn-outline" onClick={onClose}>
           Close
         </button>
-        {hasForm ? (
+        {trading ? (
+          <Link className="btn btn-primary" to={`/portal/trading-test/${application.id}`}>
+            Start the test →
+          </Link>
+        ) : hasForm ? (
           <a
             className="btn btn-primary"
             href={application.test_form_link}

@@ -1,8 +1,9 @@
 // One card on the Careers page: icon, title, outline, check list (highlights), pay / type / location,
 // "View details" (opens the popup) and "Apply now" (opens the Apply page).
-// In the portal, `applied` replaces "Apply now" with a link to the applicant's progress.
+// `applied` (the logged-in user already applied): the card is greyed out with an "Applied" tag, and
+// "Apply now" becomes a disabled "Applied ✓" button. "View details" still works. Used on the Careers
+// page and in the portal.
 // Top-right circle: green = active (qualification test link set on the admin pages), grey = not active yet.
-import { Link } from 'react-router-dom'
 import { CategoryIcon } from '../../components/icons'
 import type { Position } from '../../types'
 import { ApplyButton } from './ApplyButton'
@@ -17,8 +18,8 @@ interface Props {
 
 export function PositionCard({ position, onOpen, applied = false }: Props) {
   return (
-    <article className={styles.card}>
-      <ActiveDot active={position.is_active} />
+    <article className={`${styles.card} ${applied ? styles.cardApplied : ''}`}>
+      {applied ? <span className={styles.appliedTag}>Applied</span> : <ActiveDot active={position.is_active} />}
       <span className="icon-badge">
         <CategoryIcon category={position.category} />
       </span>
@@ -36,7 +37,7 @@ export function PositionCard({ position, onOpen, applied = false }: Props) {
         <button className={styles.more} onClick={onOpen}>
           View details
         </button>
-        {applied ? <AppliedLink /> : <ApplyButton position={position} />}
+        {applied ? <AppliedButton /> : <ApplyButton position={position} />}
       </div>
     </article>
   )
@@ -50,11 +51,16 @@ function ActiveDot({ active }: { active: boolean }) {
   )
 }
 
-/** Shown instead of "Apply now" when the user already applied. */
-export function AppliedLink() {
+/** Shown instead of "Apply now" when the user already applied (disabled; progress: My applications). */
+export function AppliedButton({ block }: { block?: boolean }) {
   return (
-    <Link to="/portal/applications" className="btn btn-outline" title="You applied — view your progress">
+    <button
+      type="button"
+      className={`btn btn-outline ${block ? 'btn-block' : ''} ${styles.appliedButton}`}
+      disabled
+      title="You already applied to this position — see My applications in the portal"
+    >
       Applied ✓
-    </Link>
+    </button>
   )
 }

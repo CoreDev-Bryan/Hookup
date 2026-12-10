@@ -1,0 +1,154 @@
+/* Finance cards on the hero picture (HeroFinance.tsx). Indigo family: #5038ee · #8b7bff · #b9adff */
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* glass cards */
+.card {
+  filter: drop-shadow(0 14px 26px rgba(80, 56, 238, 0.18));
+}
+.glass {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+.label {
+  font: 600 12px var(--font-sans);
+}
+.indigo {
+  fill: #5038ee;
+}
+.green {
+  fill: #15803d;
+  font-weight: 700;
+}
+.tagIndigo {
+  fill: rgba(80, 56, 238, 0.12);
+}
+.tagGreen {
+  fill: rgba(22, 163, 74, 0.14);
+}
+.foot {
+  fill: #6b6594;
+  font: 500 11px var(--font-sans);
+}
+
+/* candles */
+.candle line {
+  stroke-width: 1.4;
+}
+.candle rect {
+  stroke-width: 1.3;
+}
+.up line,
+.up rect {
+  stroke: #5038ee;
+  fill: #5038ee;
+}
+.down line,
+.down rect {
+  stroke: #8b7bff;
+}
+.down rect {
+  fill: #ffffff;
+}
+
+/* entry / stop-loss / take-profit */
+.level_green,
+.level_indigo,
+.level_red {
+  --level: #5038ee;
+}
+.level_green {
+  --level: #16a34a;
+}
+.level_red {
+  --level: #dc2626;
+}
+.level_green line,
+.level_indigo line,
+.level_red line {
+  stroke: var(--level);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+.level_green rect,
+.level_indigo rect,
+.level_red rect {
+  fill: var(--level);
+}
+.level_green text,
+.level_indigo text,
+.level_red text {
+  fill: #ffffff;
+  font: 700 9.5px var(--font-sans);
+}
+.entryMark {
+  fill: #5038ee;
+}
+
+/* review chip */
+.chipTitle {
+  fill: #6b6594;
+  font: 500 12px var(--font-sans);
+}
+.checkDot {
+  fill: #5038ee;
+}
+.checkMark {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lineStrong {
+  fill: #c9c1fb;
+}
+.lineSoft {
+  fill: #e0dbfd;
+}
+.spark {
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the replay (HeroFinance.tsx → useReplay): parts not reached yet are hidden */
+.candle,
+.fade {
+  transition: opacity 0.25s ease-out;
+}
+.result {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.hidden {
+  opacity: 0;
+}
+.result.hidden {
+  transform: scale(0.7);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spark {
+    stroke-dasharray: 40;
+    animation: spark 5s ease-in-out infinite;
+  }
+}
+@keyframes spark {
+  0% {
+    stroke-dashoffset: 40;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}

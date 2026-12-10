@@ -6,7 +6,7 @@
 import { Modal } from '../../components/Modal'
 import type { Position } from '../../types'
 import { ApplyButton } from './ApplyButton'
-import { AppliedLink } from './PositionCard'
+import { AppliedButton } from './PositionCard'
 import { PositionMeta } from './PositionMeta'
 import styles from './Positions.module.css'
 
@@ -30,7 +30,7 @@ export function PositionDialog({ position, onClose, applied = false }: Props) {
         <Section title="Instruction guideline" text={position.instruction_guideline} />
       </div>
       <div className={styles.dialogFooter}>
-        {applied ? <AppliedLink /> : <ApplyButton position={position} block />}
+        {applied ? <AppliedButton block /> : <ApplyButton position={position} block />}
       </div>
     </Modal>
   )

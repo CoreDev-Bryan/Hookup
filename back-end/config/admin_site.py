@@ -68,3 +68,14 @@ class AdminOnlyModelAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return self._is_admin(request)
+
+
+class AdminOnlyInlineMixin:
+    """For inline tables (rows shown inside another page): visible to every is_admin user,
+    like AdminOnlyModelAdmin, instead of Django's own per-table permissions."""
+
+    def has_view_permission(self, request, obj=None):
+        return admin_site.has_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return admin_site.has_permission(request)

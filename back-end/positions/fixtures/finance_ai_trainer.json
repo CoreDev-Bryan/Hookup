@@ -1,0 +1,28 @@
+[
+  {
+    "model": "positions.position",
+    "fields": {
+      "title": "Financial AI Trainer – Trading Agents",
+      "outline": "Use your trading and finance expertise to test, grade and improve the AI agent behind our trading bot.",
+      "highlights": "Remote / flexible hours\nPaid per hour\nNo coding required",
+      "description": "We are building an AI trading agent and need finance professionals to make it reason like an experienced trader. You will review the agent's analyses, trade ideas and strategy code, catch the mistakes a non-expert would miss, and write the scenarios and grading rubrics that teach it sound, risk-aware decisions.\n\nMost of the work is on trading (strategy logic, backtests, execution and risk management). Some projects cover general financial reasoning such as valuation, financial statements and market analysis.",
+      "responsibilities": "Review and rank the trading agent's market analyses, trade ideas and portfolio decisions for accuracy, reasoning and risk awareness\nAudit backtests and strategy code for look-ahead bias, survivorship bias, overfitting and unrealistic fees or slippage\nCheck the agent's handling of order execution, liquidity, position sizing, stop-losses and drawdown limits\nWrite realistic multi-step trading scenarios (e.g. hedging under changing volatility) with clear grading rubrics\nStress-test the agent with edge cases: missing data, conflicting signals, gaps and sudden market moves\nCheck step-by-step financial calculations (returns, P&L, options Greeks, ratios, valuations) and correct errors\nEvaluate general financial reasoning such as DCF and comparable valuations, financial statement analysis and market commentary\nWrite clear feedback explaining what the agent got wrong and what a sound answer looks like",
+      "requirements": "2+ years of hands-on trading or investing experience (equities, options, futures, FX or crypto), professional or serious independent\nSolid grasp of risk management, position sizing and market microstructure\nAble to read a backtest and spot why it would fail in live markets\nComfortable with financial calculations and spreadsheets\nExcellent written English and attention to detail\nNice to have: CFA, CPA or FRM; quantitative or algorithmic trading experience; Python for reading strategy code",
+      "why_apply": "Put your market experience to work shaping a real trading AI\nFlexible, remote work on your own schedule\nCompetitive hourly pay with a clear review and feedback process",
+      "plugin_description": "Our trading agent analyses markets, proposes trades and manages risk. Your feedback directly trains it to avoid costly mistakes and to explain its decisions clearly.",
+      "image": "",
+      "instruction_guideline": "1. Read the task brief: the market scenario, data provided and what the agent was asked to do.\n2. Check every number and assumption in the agent's answer.\n3. Score it against the rubric (accuracy, reasoning, risk management, clarity).\n4. Explain each problem you find and describe what a correct answer would be.\n5. Flag anything that would lose money or break risk limits in a real account.",
+      "category": "ai_training",
+      "employment_type": "contract",
+      "location": "Remote",
+      "countries": "United States, Canada, Brazil",
+      "pay": "$80 – $150/hr",
+      "test_instructions": "This test runs on our site and takes about 30-40 minutes. Use a computer, not a phone.\n\nPart A - Trading: trade short replays of real BTC price data (dates hidden, prices rescaled). A new 15-minute candle appears every few seconds. Follow the risk rules: at most 1% risk per trade, always use a stop-loss, never move a stop further away.\nPart B - Agent review: review three trades made by our trading agent and point out the mistakes.\nPart C - Backtest audit: find the problems in a backtest.\n\nOnce a scenario starts it keeps running, so start when you have time to focus. We review every test and contact you by email.",
+      "test_form_url": "",
+      "is_active": true,
+      "sort_order": 8,
+      "created_at": "2026-12-09T00:00:00Z",
+      "test_type": "trading"
+    }
+  }
+]

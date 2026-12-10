@@ -84,6 +84,8 @@ export interface Application {
   /** Filled in only once the application reached the Qualification test step. */
   test_instructions: string
   test_form_link: string
+  /** "form" = Google Form (test_form_link), "trading" = built-in trading test (/portal/trading-test/<id>). */
+  test_kind: 'form' | 'trading'
   /** When they first clicked "Start the test" (null = never). */
   test_opened_at: string | null
   /** Ticked by an admin once their answers are in the Google Form. */
@@ -153,3 +155,114 @@ export interface Faq {
   question: string
   answer: string
 }
+
+/* ---------- Built-in trading test (back-end: tradingtest app) ---------- */
+
+/** One candle as shown: [open, high, low, close], prices rescaled (last warm-up close = 100). */
+export type Candle = [number, number, number, number]
+
+export interface TradingRules {
+  starting_equity: number
+  max_risk_pct: number
+  max_drawdown_pct: number
+  max_leverage: number
+  fee_pct: number
+  slippage_pct: number
+  seconds_per_bar: number
+}
+
+export interface TradingOverview {
+  application: number
+  position_title: string
+  state: 'not_started' | 'trading' | 'questions' | 'finished' | 'retake'
+  /** 1 = first try, 2 = first retake, ... (0 = not started) */
+  attempt_number: number
+  ready: boolean
+  runs: { order: number; status: 'not_started' | 'running' | 'finished'; play_bars: number; seconds: number }[]
+  rules: TradingRules
+}
+
+/** History view of a scenario: 1w = 1-hour, 1m = 4-hour, 3m = 12-hour, 6m = daily candles. */
+export type HistoryRange = '1w' | '1m' | '3m' | '6m'
+
+export interface TradingHistory {
+  range: HistoryRange
+  label: string
+  bar_minutes: number
+  candles: Candle[]
+  /** grouped candle where this scenario's replay begins (null = not started yet) */
+  replay_start: number | null
+  days_shown: number
+  /** false = the price data doesn't go back the whole range */
+  complete: boolean
+}
+
+export interface TestTrade {
+  number: number
+  side: 'long' | 'short'
+  risk_pct: number
+  quantity: number
+  reasoning: string
+  placed_bar: number
+  entry_bar: number | null
+  entry_price: number | null
+  stop: number
+  initial_stop: number
+  take_profit: number | null
+  exit_bar: number | null
+  exit_price: number | null
+  exit_reason: '' | 'stop' | 'target' | 'manual' | 'end'
+  pnl: number | null
+  r_multiple: number | null
+  pending: boolean
+  closing: boolean
+  unrealized: number | null
+}
+
+export interface TradingRunState {
+  order: number
+  total_runs: number
+  status: 'not_started' | 'running' | 'finished'
+  total_bars: number
+  warmup_bars: number
+  revealed: number
+  seconds_per_bar: number
+  next_bar_in: number | null
+  candles: Candle[]
+  starting_equity: number
+  equity: number
+  max_drawdown_pct: number
+  rule_breaks: string[]
+  open_trade: TestTrade | null
+  trades: TestTrade[]
+}
+
+export interface TestQuestion {
+  key: string
+  kind: 'multi' | 'single' | 'text'
+  prompt: string
+  options?: string[]
+  points: number
+}
+
+export interface AgentTrade {
+  number: number
+  side: 'long' | 'short'
+  entry_bar: number
+  entry: number
+  stop: number | null
+  stop_moved_to?: number
+  risk: string
+  exit_bar: number
+  exit: number
+  exit_reason: string
+  note: string
+  result_pct: number
+}
+
+export interface TradingQuestions {
+  review: { intro: string; candles: Candle[]; warmup_bars: number; agent_trades: AgentTrade[]; questions: TestQuestion[] }
+  audit: { text: string; questions: TestQuestion[] }
+}
+
+export type TestAnswers = Record<string, { selected: number[]; text: string }>

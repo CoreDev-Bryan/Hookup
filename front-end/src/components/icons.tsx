@@ -385,6 +385,18 @@ export function EngineIcon({ size = 22 }: IconProps) {
   )
 }
 
+/** Trading / finance: candlesticks */
+export function MarketIcon({ size = 22 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6 3v3M6 15v3M12 6v3M12 18v3M18 2v2M18 12v3" />
+      <rect x="4" y="6" width="4" height="9" rx="1" />
+      <rect x="10" y="9" width="4" height="9" rx="1" />
+      <rect x="16" y="4" width="4" height="8" rx="1" />
+    </svg>
+  )
+}
+
 export function HomeIcon({ size = 18 }: IconProps) {
   return (
     <svg {...base(size)}>
@@ -486,6 +498,8 @@ export function ToolIcon({ category, size = 18 }: { category: string; size?: num
       return <CadIcon size={size} />
     case 'engine':
       return <EngineIcon size={size} />
+    case 'finance':
+      return <MarketIcon size={size} />
     default:
       return <GridIcon size={size} />
   }

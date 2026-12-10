@@ -73,4 +73,7 @@ class MailgunBackend(BaseEmailBackend):
                 if isinstance(content, str):
                     content = content.encode()
                 files.append(("attachment", (filename, content, mimetype or "application/octet-stream")))
+        # support emails keep their files apart from the logo (mailing/sending.py → MessageWithFiles)
+        for filename, content, mimetype in getattr(message, "files", []):
+            files.append(("attachment", (filename, content, mimetype or "application/octet-stream")))
         return files

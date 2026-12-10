@@ -1,8 +1,10 @@
 // /careers — open positions (cards + details popup), required skills, hiring process, "Ready to get started?".
 // Positions come from the database (admin pages → Positions); other text from config/site.ts → careers.
+// Logged-in users see the positions they already applied to greyed out, with a disabled "Applied ✓".
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { positionsApi } from '../api/positions'
+import { useAuth } from '../auth/useAuth'
 import { FeatureIcon } from '../components/icons'
 import { PageHero } from '../components/PageHero'
 import { SectionHeading } from '../components/SectionHeading'
@@ -19,6 +21,8 @@ export function CareersPage() {
   const [positions, setPositions] = useState<Position[] | null>(null)
   const [error, setError] = useState('')
   const [openId, setOpenId] = useState<number | null>(null)
+  const { user } = useAuth()
+  const [applied, setApplied] = useState<Set<number>>(new Set())
 
   useEffect(() => {
     positionsApi
@@ -26,6 +30,21 @@ export function CareersPage() {
       .then(setPositions)
       .catch(() => setError('Could not load positions. Please try again later.'))
   }, [])
+
+  // positions this user already applied to (nothing to load when logged out)
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId) return
+    let alive = true
+    positionsApi
+      .myApplications()
+      .then((apps) => alive && setApplied(new Set(apps.map((a) => a.position))))
+      .catch(() => undefined) // the cards still work; Apply would then say "already applied"
+    return () => {
+      alive = false
+    }
+  }, [userId])
+  const appliedTo = (id: number) => Boolean(userId) && applied.has(id)
 
   const open = positions?.find((p) => p.id === openId)
 
@@ -47,7 +66,7 @@ export function CareersPage() {
         ) : (
           <div className={positionStyles.grid}>
             {positions.map((p) => (
-              <PositionCard key={p.id} position={p} onOpen={() => setOpenId(p.id)} />
+              <PositionCard key={p.id} position={p} applied={appliedTo(p.id)} onOpen={() => setOpenId(p.id)} />
             ))}
           </div>
         )}
@@ -77,7 +96,7 @@ export function CareersPage() {
         </Link>
       </section>
 
-      {open && <PositionDialog position={open} onClose={() => setOpenId(null)} />}
+      {open && <PositionDialog position={open} applied={appliedTo(open.id)} onClose={() => setOpenId(null)} />}
     </div>
   )
 }

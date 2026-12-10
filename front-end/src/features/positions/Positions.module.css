@@ -44,6 +44,31 @@
   border-color: var(--color-primary);
 }
 
+/* already applied (PositionCard.tsx → applied): looks like a normal card, but no hover highlight;
+   the "Applied" tag and the disabled "Applied ✓" button mark it */
+.cardApplied:hover {
+  border-color: var(--color-border);
+}
+.appliedTag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e7f6ec;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.appliedButton:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
 /* top-right circle: green = active position, grey outline = not active yet (PositionCard.tsx) */
 .activeDot {
   position: absolute;

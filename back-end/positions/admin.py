@@ -10,7 +10,7 @@ from .models import Application, Position
 
 @admin.register(Position, site=admin_site)
 class PositionAdmin(AdminOnlyModelAdmin):
-    list_display = ("title", "category", "employment_type", "pay", "location", "is_active", "sort_order")
+    list_display = ("title", "category", "employment_type", "pay", "test_type", "is_active", "sort_order")
     list_editable = ("is_active", "sort_order")  # change these straight from the list
     list_filter = ("category", "employment_type", "is_active")
     search_fields = ("title", "outline", "description")
@@ -34,7 +34,7 @@ class PositionAdmin(AdminOnlyModelAdmin):
                 )
             },
         ),
-        ("Qualification test (Google Form)", {"fields": ("test_instructions", "test_form_url")}),
+        ("Qualification test", {"fields": ("test_type", "test_instructions", "test_form_url")}),
         ("Visibility", {"fields": ("is_active", "sort_order", "created_at")}),
     )
 

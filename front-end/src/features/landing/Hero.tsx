@@ -4,6 +4,7 @@
  *   right:         hero picture, its edges fading into the page. The picture stays still; small
  *                  parts of it move (HeroEffects.tsx) and the whole section behind it has a moving
  *                  background (HeroBackdrop.tsx). Both are off for visitors who prefer reduced motion.
+ *                  Finance cards (trading chart, agent review) sit on the picture too (HeroFinance.tsx).
  * All text and the image are set in src/config/site.ts → hero.
  *   "Join as an Expert"     logged out → Sign-up dialog, logged in → Careers page
  *   "See open opportunities"    scrolls to the open-roles section
@@ -13,6 +14,7 @@ import { useAuth } from '../../auth/useAuth'
 import { site } from '../../config/site'
 import { useAuthDialog } from '../auth/useAuthDialog'
 import { HeroEffects } from './HeroEffects'
+import { HeroFinance } from './HeroFinance'
 import styles from './Landing.module.css'
 
 export function Hero() {
@@ -70,6 +72,7 @@ export function Hero() {
         <div className={styles.artCard}>
           <img src={image} alt={alt} data-hero-picture />
           <HeroEffects />
+          <HeroFinance />
         </div>
         {status && (
           <span className={styles.status}>

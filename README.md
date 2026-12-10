@@ -120,6 +120,64 @@ To pre-fill the user's name and email in the form:
 
 The website replaces the placeholders with the logged-in user's details when they open the test.
 
+## Built-in trading test (positions with test type "Trading test")
+
+For trading roles (e.g. *Financial AI Trainer – Trading Agents*) the qualification test runs on the site instead
+of a Google Form. Set **Test type → Trading test** on the position (admin → Positions). Candidates open it from
+*Qualification tests* → *Start the test* (`/portal/trading-test/<application id>`). It takes about 30–40 minutes:
+
+- **Part A – Trading:** three short replays of **real BTC 15-minute candles** — a trend, a range and a shock, in
+  random order. 64 candles of history are shown, then a new candle appears every 5 seconds (40 candles ≈ 3.5 minutes
+  per scenario). Dates are hidden and prices rescaled (last history close = 100) so an episode can't be looked up.
+  Only revealed candles ever leave the server. Virtual $10,000; market orders fill at the next open with 0.04% fees
+  + 0.02% slippage; every trade needs a stop-loss and the size is calculated from the chosen risk. Rules (recorded,
+  not blocked): risk ≤ 1% per trade, never move a stop further away, drawdown ≤ 5%.
+- **Part B – Agent review:** three sample trades of "our agent" drawn on a real chart, each with one deliberate
+  mistake (no stop / 4% risk / stop moved away); candidates spot them and write feedback.
+- **Part C – Backtest audit:** find the flaws (look-ahead bias, no costs, overfitting) in a backtest summary.
+
+**Random data for every candidate, every try and every scenario.** The site keeps a long stretch of BTC history
+(a "price data pool"). When a candidate starts (or retakes) the test, it draws one random trend, range and shock
+window, plus a random trend chart for Part B. Windows in one try never overlap, and windows a candidate has already
+seen are not drawn again (only once they have seen them all). One year of data gives about 1,000 trend, 1,000 range
+and 700 shock windows. How windows are chosen: `back-end/tradingtest/picking.py`.
+
+**History:** above the chart, *History 1W / 1M / 3M / 6M* switches to a longer look back that always ends at the
+latest candle on screen (never beyond): 1 week of 1-hour candles, 1 month of 4-hour, 3 months of 12-hour or
+6 months of daily candles, same rescaled prices, no dates. *Scenario* switches back. Random picks prefer windows
+with a full 6 months of data before them, so fetch at least a year (`--days 365`; `--days 545` gives more variety).
+Code: `back-end/tradingtest/history.py`.
+
+**Full screen:** the *Full screen* button above the test switches the trading and question parts to full screen
+(Esc leaves); the chart grows to fill the screen. Full screen also shows an **Indicators** bar: RSI (14) panel,
+order blocks, fair value gaps (FVG) and the candidate's own trade boxes (target green / stop red), each switchable.
+They only use candles already on screen. There are deliberately no buy/sell signals — choosing entries is what the
+test measures. Code: `front-end/src/features/trading-test/indicators.ts`, `RsiPanel.tsx`.
+
+**Retakes:** each candidate gets one try. To allow another, tick **Retake allowed** on the try (admin → Trading test
+→ Test attempts), or select tries and use the action **Allow a retake**. The candidate then sees *Start the retake*;
+the new try gets new random data, and the earlier try and its scores are kept.
+
+**Load the price data (needed once on your PC and once on the server):**
+```
+python manage.py migrate
+python manage.py fetch_btc_scenarios               # downloads the last 365 days of real BTC candles (a few minutes)
+python manage.py fetch_btc_scenarios --days 730    # optional: two years = even more variety
+python manage.py fetch_btc_scenarios --replace     # every few months: fresh data, older pools no longer drawn from
+```
+Data comes from Coinbase's public market data (BTC-USD), falling back to Binance's public data mirror; no account
+or key needed. A trading position is "active" (green dot, accepts applications) once a price data pool exists.
+See it in admin → **Trading test → Price data pools** (period, number of windows of each kind, on/off).
+
+**Results:** admin → **Trading test → Test attempts** (one row per try): total score, a pass suggestion (65+), the
+three part scores, each scenario (kind, its real date — hidden from the candidate —, trades, total R, drawdown, rule
+breaks; click a scenario to see the chart, every trade and the candidate's reasons) and all answers; written answers
+(B3, C3) are for you to read. Submitting ticks **Application submitted** on the Applications page; you still decide
+with **Qualification failed** / the hiring stage.
+Scoring: Part A 30% (discipline 40, drawdown 20, result in R 20, written reasons 20 per scenario),
+Part B 40%, Part C 30% — see `back-end/tradingtest/scoring.py`. Questions and the agent's sample trades:
+`back-end/tradingtest/questions.py`. Speeds, fees and rules: top of `back-end/tradingtest/engine.py`.
+
 ## Where to change things
 
 | I want to change… | Edit |
@@ -130,6 +188,7 @@ The website replaces the placeholders with the logged-in user's details when the
 | **Texts** of every page: hero, services, why us, hiring steps, careers, apply, about, contact, navigation, social links | `front-end/src/config/site.ts` |
 | Pictures | `front-end/public/`: `logo.png` (logo; browser-tab icons `favicon-32.png`, `apple-touch-icon.png`; admin copy in `back-end/accounts/static/engivexlab/logo.png`), `hero-engivexlab.webp` (hero; `site.ts` → `hero.image`), `tools/` (official tool logos, see `tools/README.txt`), `services/*.svg`, `about/*.svg` |
 | Hero illustration (glass cards: PCB board, QA checklist, 3D mesh part, annotated cube, image labelling, people's cursor tags) and its moving parts (pulses on the connectors, glowing nodes, checklist ticks, annotation box, PCB trace light, scan line, drifting cursors) | `front-end/src/features/landing/HeroIllustration.tsx` (drawing; card positions in `CARDS`, cursor names in `CURSORS`) + `HeroIllustration.module.css` (colours, motion); node positions in `heroPicture.ts` |
+| Finance cards on the hero picture (BTC trading chart with entry / stop / target that replays, "Agent trade review" chip) | `front-end/src/features/landing/HeroFinance.tsx` (positions in `TRADE_CARD` / `REVIEW_CHIP`, chart data in `CANDLES`) + `HeroFinance.module.css` (colours, motion) |
 | Moving background of the whole first screen (network lines from the illustration's nodes, particles, indigo orbs, bottom waves, mouse light) | `front-end/src/features/landing/HeroBackdrop.tsx` (`LINES` = where each line goes, `PARTICLES`) + `HeroBackdrop.module.css` (strength, colours, timing; `.network` mask = fade behind the text). Picture size and sphere positions: `heroPicture.ts`. Pauses off screen; off for "reduce motion". |
 | Section layout: open sections vs. full-width bands | `global.css` → `.panel`, `.band`, `.band-white`, `.band-dark` |
 | First screen (hero + tool strip fit one screen, no scrolling) | `.fold` and the `@media` blocks in `front-end/src/features/landing/Landing.module.css` |
@@ -201,6 +260,14 @@ The support team can email users from the admin pages (**/hookup/** → *Support
    runs in the background; refresh the page to see *Sent* and the counts. A sent email can't be changed or sent again.
 
 Shortcut: on *Users*, tick people → action **Write an email to the selected users**.
+
+**Attachments:** the *Attachments* table under the message — choose a file per row (*Add another Attachment* for
+more); *Name* is the file name people see (empty = the uploaded name). Every copy gets the files, the test too.
+At most 10 MB per file and 15 MB per email; program/script files (.exe, .js, .bat …) are refused because mail
+providers block them — zip them or share a link. After sending, the files can't be changed. Reusing an email
+attaches its files too (untick *Also attach its files* to leave them out). The files are **private**: they are
+stored in `back-end/private/` (not the public `media/` folder) and the links on the admin page download them for
+admins only. Include `back-end/private/` in your server backups.
 
 **How many emails each person got:** the *Users* list has an **Emails** column (support emails received —
 click the number to see which ones) and **Last email**; both sort, and the filter *By emails received*
@@ -286,6 +353,7 @@ and `media` with `scp` into `/srv/engivexlab/app/back-end/`, then run `bash /srv
 | GET / POST | `/api/positions/applications/` (my applications / the Apply form) | yes |
 | GET | `/api/portal/summary/` · `/api/portal/training/` · `/api/portal/projects/` · `/api/portal/tasks/` | yes |
 | POST | `/api/portal/training/<id>/complete/` · `/api/portal/tasks/<id>/submit/` | yes |
+| GET / POST | `/api/trading-test/<application id>/…` (built-in trading test: start, runs, orders, questions, submit — see `tradingtest/views.py`) | yes |
 | — | `/hookup/` (admin pages, in the browser) | admin email + password |
 
 Logged-in requests send the header `Authorization: Token <token>`.
