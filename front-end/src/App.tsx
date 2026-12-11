@@ -31,10 +31,12 @@ import { PortalLayout } from './features/portal/PortalLayout'
 import { AboutPage } from './pages/AboutPage'
 import { ApplyPage } from './pages/ApplyPage'
 import { CareersPage } from './pages/CareersPage'
+import { FilePage } from './pages/FilePage'
 import { LandingPage } from './pages/LandingPage'
 import { ApplicationsPage } from './pages/portal/ApplicationsPage'
 import { DashboardPage } from './pages/portal/DashboardPage'
 import { PaymentsPage } from './pages/portal/PaymentsPage'
+import { FilesPage } from './pages/portal/FilesPage'
 import { PortalPositionsPage } from './pages/portal/PositionsPage'
 import { ProjectsPage } from './pages/portal/ProjectsPage'
 import { TasksPage } from './pages/portal/TasksPage'
@@ -60,6 +62,8 @@ export default function App() {
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/positions" element={<PositionsPage />} />
             <Route path="/profile" element={<Navigate to="/portal/profile" replace />} />
+            {/* personal download links from admin → Files for users */}
+            <Route path="/files/:person/:name" element={<FilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
 
@@ -80,6 +84,7 @@ export default function App() {
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="tasks" element={<TasksPage />} />
             <Route path="payments" element={<PaymentsPage />} />
+            <Route path="files" element={<FilesPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Routes>

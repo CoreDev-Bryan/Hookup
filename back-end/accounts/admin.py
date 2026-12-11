@@ -73,6 +73,7 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
         "email",
         "full_name",
         "country",
+        "signed_up_from",
         "email_verified",
         "is_active",
         "hooked",
@@ -88,10 +89,11 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
         "hooked",
         EmailsReceivedFilter,
         "country",
+        "signup_country",
     )
-    search_fields = ("email", "first_name", "last_name", "phone")
+    search_fields = ("email", "first_name", "last_name", "phone", "signup_ip")
     ordering = ("email",)
-    readonly_fields = ("date_joined", "last_login", "emails_history")
+    readonly_fields = ("date_joined", "last_login", "emails_history", "signup_ip", "signup_country_note")
 
     fieldsets = (
         ("Login", {"fields": ("email", "password")}),
@@ -99,6 +101,14 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
         ("Role and status", {"fields": ("is_admin", "email_verified", "is_active")}),
         ("Profile", {"fields": ("identity", "address", "phone", "linkedin_url", "website", "photo")}),
         ("Dates", {"fields": ("date_joined", "last_login")}),
+        (
+            "Signed up from",
+            {
+                "fields": ("signup_ip", "signup_country_note"),
+                "description": "Recorded once, when the account was created. Country from the IP address "
+                "(IP Geolocation by DB-IP); VPNs and travel can make it differ from the chosen country.",
+            },
+        ),
         ("Emails", {"fields": ("hooked", "emails_history")}),
         (
             "Django permissions (not used by the website)",
@@ -116,6 +126,29 @@ class UserAdmin(AdminOnlyModelAdmin, DjangoUserAdmin):
     )
 
     actions = ["write_email"]
+
+    @admin.display(description="Signed up from", ordering="signup_country")
+    def signed_up_from(self, obj):
+        """IP country (+ IP on hover); ⚠ when it isn't the country the person chose."""
+        if not obj.signup_ip:
+            return "-"
+        country = obj.signup_country or "?"
+        if obj.signup_country and obj.country and obj.signup_country != obj.country:
+            return format_html(
+                '<span title="{} · chose {}" style="color:#b45309">⚠ {}</span>', obj.signup_ip, obj.country, country
+            )
+        return format_html('<span title="{}">{}</span>', obj.signup_ip, country)
+
+    @admin.display(description="Sign-up country (from IP)")
+    def signup_country_note(self, obj):
+        if not obj or not obj.signup_ip:
+            return "-"
+        if not obj.signup_country:
+            return "Unknown (local address, or the country database wasn't downloaded yet: manage.py update_geoip)"
+        name = obj.get_signup_country_display()
+        if obj.country and obj.country != obj.signup_country:
+            return format_html("{} — <b style='color:#b45309'>not the chosen country ({})</b>", name, obj.get_country_display())
+        return name
 
     @admin.action(description="Write an email to the selected users")
     def write_email(self, request, queryset):

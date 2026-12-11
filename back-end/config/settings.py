@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "contact",
     "mailing",
     "tradingtest",
+    "downloads",
 ]
 
 MIDDLEWARE = [
@@ -190,5 +191,11 @@ MEDIA_ROOT = BASE_DIR / "media"  # profile photos, position images
 # Files that must NOT be public (nginx serves media/ to anyone, but not this folder):
 # support email attachments (mailing app; admins download them through the admin pages).
 PRIVATE_FILES_ROOT = BASE_DIR / "private"
+# IP -> country database for the "Signed up from" country of new users (accounts/geoip.py).
+# Download / refresh: python manage.py update_geoip
+GEOIP_DATABASE = PRIVATE_FILES_ROOT / "geoip" / "dbip-country-lite.mmdb"
+# True: the visitor's IP is taken from the X-Real-IP header that nginx sets (deploy/nginx.conf).
+# Only right while gunicorn is reachable through nginx alone (it listens on a unix socket).
+TRUST_X_REAL_IP = env_bool("TRUST_X_REAL_IP", True)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

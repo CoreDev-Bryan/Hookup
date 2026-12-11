@@ -11,6 +11,7 @@ import {
   BriefcaseIcon,
   ClipboardIcon,
   CloseIcon,
+  DownloadIcon,
   FolderIcon,
   GridIcon,
   ListCheckIcon,
@@ -33,6 +34,7 @@ const PORTAL_MENU: { to: string; label: string; icon: ReactNode }[] = [
   { to: '/portal/projects', label: 'Projects', icon: <FolderIcon /> },
   { to: '/portal/tasks', label: 'My tasks', icon: <ListCheckIcon /> },
   { to: '/portal/payments', label: 'Payments', icon: <WalletIcon /> },
+  { to: '/portal/files', label: 'My files', icon: <DownloadIcon /> },
   { to: '/portal/profile', label: 'Profile', icon: <UserIcon /> },
 ]
 

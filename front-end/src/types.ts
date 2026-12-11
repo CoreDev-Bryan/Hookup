@@ -266,3 +266,19 @@ export interface TradingQuestions {
 }
 
 export type TestAnswers = Record<string, { selected: number[]; text: string }>
+
+/** A file shared with the logged-in user (admin → Files for users). */
+export interface SharedFileInfo {
+  token: string
+  /** the personal link's path, e.g. /files/tony-hoge/NDA_k7x2m9qa4f */
+  path: string
+  title: string
+  description: string
+  file_name: string
+  size: number
+  state: 'open' | 'not_yet' | 'ended' | 'off'
+  available_from: string
+  /** null = no end */
+  available_until: string | null
+  download_count: number
+}

@@ -25,6 +25,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .emails import send_verification_email, user_from_link
+from .geoip import record_signup
 
 from .serializers import (
     AppleLoginSerializer,
@@ -44,7 +45,7 @@ def auth_response(user, status_code=status.HTTP_200_OK):
     return Response({"token": token.key, "user": UserSerializer(user).data}, status=status_code)
 
 
-def get_or_create_social_user(email, first_name="", last_name=""):
+def get_or_create_social_user(email, first_name="", last_name="", request=None):
     # Google / Apple already confirmed this email address, so the account counts as verified.
     user, created = User.objects.get_or_create(
         email=email.lower(),
@@ -53,6 +54,8 @@ def get_or_create_social_user(email, first_name="", last_name=""):
     if created:
         user.set_unusable_password()
         user.save()
+        if request is not None:
+            record_signup(user, request)  # first Google / Apple login = joining
     elif not user.email_verified:
         user.email_verified = True
         user.save(update_fields=["email_verified"])
@@ -81,6 +84,7 @@ class SignupView(APIView):
         serializer = SignupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        record_signup(user, request)  # IP address + its country, for the admin Users page
         sent = send_verification_email(user)
         # No login yet: the user must click the link in the email first.
         # If the email couldn't be sent, the account still exists; "Resend" can try again later.
@@ -155,7 +159,7 @@ class GoogleLoginView(APIView):
             info = verify_google_token(serializer.validated_data["credential"])
         except SocialAuthError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return auth_response(get_or_create_social_user(**info))
+        return auth_response(get_or_create_social_user(**info, request=request))
 
 
 class AppleLoginView(APIView):
@@ -170,7 +174,7 @@ class AppleLoginView(APIView):
             info = verify_apple_token(data["id_token"])
         except SocialAuthError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        user = get_or_create_social_user(info["email"], data["first_name"], data["last_name"])
+        user = get_or_create_social_user(info["email"], data["first_name"], data["last_name"], request=request)
         return auth_response(user)
 
 

@@ -29,6 +29,7 @@ urlpatterns = [
     path("api/portal/", include("portal.urls")),
     path("api/contact/", include("contact.urls")),
     path("api/trading-test/", include("tradingtest.urls")),
+    path("api/files/", include("downloads.urls")),
 ]
 
 if settings.DEBUG:

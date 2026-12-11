@@ -337,6 +337,15 @@ export function UploadIcon({ size = 18 }: IconProps) {
   )
 }
 
+/** Download: arrow into a tray (portal "My files") */
+export function DownloadIcon({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+    </svg>
+  )
+}
+
 /* ---------- Social (simple generic marks) ---------- */
 
 export function LinkedInIcon({ size = 18 }: IconProps) {

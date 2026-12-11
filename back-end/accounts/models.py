@@ -34,6 +34,13 @@ class User(AbstractUser):
     # accounts made with Google / Apple until the person sets it on their profile page.
     country = models.CharField("country / region", max_length=2, choices=COUNTRIES, blank=True)
 
+    # Where the account was created from (set once at sign-up; accounts/geoip.py). The country is looked
+    # up from the IP, so it can differ from the country the person chose (VPNs, travel, ...).
+    signup_ip = models.GenericIPAddressField("sign-up IP address", null=True, blank=True, editable=False)
+    signup_country = models.CharField(
+        "sign-up country (from IP)", max_length=2, choices=COUNTRIES, blank=True, editable=False
+    )
+
     # Admin checklist (ticked by hand on the admin Users page; the website itself doesn't use them)
     hooked = models.BooleanField("hooked", default=False)
 

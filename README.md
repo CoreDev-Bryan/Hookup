@@ -290,6 +290,39 @@ verification) use the layout with the logo in `back-end/templates/emails/base.ht
 email. Support emails end with your message (no footer added); the verification email keeps its footer. Code: `back-end/mailing/`.
 With a Mailgun *sandbox* domain, only authorized recipients receive emails.
 
+## Files for users (personal download links)
+
+Admin → **Files for users → Shared files → Add**: upload the file (e.g. an NDA), give it a *Title* and a
+*Link name* (e.g. `NDA`), then add people under **Who can download it** — each with *Available from* /
+*Available until* (empty = no end; suggested: 14 days) and *Active*. Save: each person gets a personal link
+(**Copy** button), e.g. `https://engivexlab.com/files/tony-hoge/NDA_k7x2m9qa4f` — paste it into a support email.
+
+- The link only works for **that person, logged in**, during **their period**, while *Active* is ticked. Logged
+  out, it asks to log in; another account gets "this link belongs to another account"; outside the period it
+  says when it opens / that it ended. Inside the period the download starts by itself.
+- Users also find their files in the portal under **My files**.
+- *Downloads* counts each person's downloads (and the last one). **Who can download it** lists every person ×
+  file: filter "Can download now / Not yet / Period ended / Switched off", actions *Switch off* and *Extend by 7 days*.
+- Files are private (`back-end/private/shared_files/`, not the public `media/` folder). The browser downloads from
+  a one-time address that works for 2 minutes. Uploads go through nginx, so at most 20 MB per file
+  (`client_max_body_size` in deploy/nginx.conf). Code: `back-end/downloads/`, `front-end/src/pages/FilePage.tsx`.
+
+## Where users signed up from (IP + country)
+
+Every new account remembers the **IP address** it was created from and that IP's **country** — for e-mail sign-up
+and for the first Google / Apple login. Admin → *Users*: column **Signed up from** (country; hover for the IP;
+⚠ in orange when it isn't the country the person chose — VPN, travel …), searchable by IP; each user's page has a
+*Signed up from* section. Accounts created before this feature have no IP (shown as "-").
+
+The country comes from a free offline database (DB-IP "IP to Country Lite", CC BY 4.0 — "IP Geolocation by DB-IP"),
+so no outside service is asked when someone signs up. Download it once, then refresh it monthly:
+```
+python manage.py update_geoip            # ~8 MB, into back-end/private/geoip/ (not public)
+```
+Without the file, the IP is still stored and the country stays empty; running `update_geoip` later fills it in.
+On your own PC the IP is 127.0.0.1, so the country stays empty there. The IP is taken from the `X-Real-IP` header
+that nginx sets (`include proxy_params` in deploy/nginx.conf). Code: `back-end/accounts/geoip.py`.
+
 ## Google / Apple login
 
 Both buttons are fully wired but stay disabled until you add keys to `back-end/.env`
